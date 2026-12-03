@@ -1,0 +1,81 @@
+// =====================================================================================
+// 08 - MARKETS: blending internal sales with World Bank macro data
+//
+// 'Country Indicator' is yearly and long-format (Country x Year x Indicator). It relates to
+// Country only - NOT to Date (Year isn't unique in Date). The measures read the year from
+// the Date filter and fall back to the latest year the World Bank has published.
+// Population and GDP are additive across countries, so GDP per capita is computed as
+// SUM(GDP) / SUM(Population) - correct at any level (country, market, total).
+// =====================================================================================
+
+DEFINE
+    MEASURE '_Measures'[Population] =
+        VAR _ContextYear = MAX ( 'Date'[Year] )
+        RETURN
+            SUMX (
+                VALUES ( 'Country'[Country ISO3] ),
+                VAR _LatestYear =
+                    CALCULATE (
+                        MAX ( 'Country Indicator'[Year] ),
+                        'Country Indicator'[Indicator Code] = "SP.POP.TOTL",
+                        'Country Indicator'[Year] <= _ContextYear
+                    )
+                RETURN
+                    CALCULATE (
+                        SUM ( 'Country Indicator'[Value] ),
+                        'Country Indicator'[Indicator Code] = "SP.POP.TOTL",
+                        'Country Indicator'[Year] = _LatestYear
+                    )
+            )
+
+    MEASURE '_Measures'[GDP (USD)] =
+        VAR _ContextYear = MAX ( 'Date'[Year] )
+        RETURN
+            SUMX (
+                VALUES ( 'Country'[Country ISO3] ),
+                VAR _LatestYear =
+                    CALCULATE (
+                        MAX ( 'Country Indicator'[Year] ),
+                        'Country Indicator'[Indicator Code] = "NY.GDP.MKTP.CD",
+                        'Country Indicator'[Year] <= _ContextYear
+                    )
+                RETURN
+                    CALCULATE (
+                        SUM ( 'Country Indicator'[Value] ),
+                        'Country Indicator'[Indicator Code] = "NY.GDP.MKTP.CD",
+                        'Country Indicator'[Year] = _LatestYear
+                    )
+            )
+
+    MEASURE '_Measures'[GDP per Capita (USD)] =
+        DIVIDE ( [GDP (USD)], [Population] )
+
+    MEASURE '_Measures'[Indicator Year Used] =
+        // Footnote: "Population/GDP: World Bank, latest available year <= selected year"
+        VAR _ContextYear = MAX ( 'Date'[Year] )
+        RETURN
+            CALCULATE ( MAX ( 'Country Indicator'[Year] ), 'Country Indicator'[Year] <= _ContextYear )
+
+    MEASURE '_Measures'[Sales per 1M Population] =
+        DIVIDE ( [Sales Amount], [Population] ) * 1000000
+
+    MEASURE '_Measures'[Sales Share %] =
+        DIVIDE ( [Sales Amount], CALCULATE ( [Sales Amount], ALLSELECTED ( 'Country' ) ) )
+
+    MEASURE '_Measures'[GDP Share %] =
+        DIVIDE ( [GDP (USD)], CALCULATE ( [GDP (USD)], ALLSELECTED ( 'Country' ) ) )
+
+    MEASURE '_Measures'[Market Penetration Index] =
+        // 1.0 = sales share equals the country's share of (selected countries') GDP.
+        // < 1 = under-penetrated relative to the size of the economy -> growth opportunity.
+        DIVIDE ( [Sales Share %], [GDP Share %] )
+
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Country'[Market],
+    "Sales", [Sales Amount],
+    "Population", [Population],
+    "GDP per capita", [GDP per Capita (USD)],
+    "Sales per 1M pop", [Sales per 1M Population],
+    "Penetration index", [Market Penetration Index]
+)

@@ -1,0 +1,48 @@
+// =====================================================================================
+// 10 - OPERATIONS: fulfilment KPIs at ORDER grain on a LINE-grain fact
+// Order attributes (ship status, days to ship) repeat on every line of an order, so the
+// measures count/average DISTINCT orders, never lines.
+// =====================================================================================
+
+DEFINE
+    MEASURE '_Measures'[Shipped Orders] =
+        CALCULATE ( [Orders], Sales[Ship Status] <> "Not Shipped" )
+
+    MEASURE '_Measures'[Late Orders] =
+        CALCULATE ( [Orders], Sales[Ship Status] = "Shipped Late" )
+
+    MEASURE '_Measures'[Open Orders] =
+        CALCULATE ( [Orders], Sales[Ship Status] = "Not Shipped" )
+
+    MEASURE '_Measures'[On-Time Ship %] =
+        DIVIDE ( [Shipped Orders] - [Late Orders], [Shipped Orders] )
+
+    MEASURE '_Measures'[Avg Days to Ship] =
+        AVERAGEX ( VALUES ( Sales[Order ID] ), CALCULATE ( MAX ( Sales[Days to Ship] ) ) )
+
+    MEASURE '_Measures'[Avg Days Late] =
+        AVERAGEX ( VALUES ( Sales[Order ID] ), CALCULATE ( MAX ( Sales[Days Late] ) ) )
+
+    MEASURE '_Measures'[Freight per Order] =
+        DIVIDE ( [Freight], [Orders] )
+
+    MEASURE '_Measures'[Orders in Ship Days Bucket] =
+        // Dynamic segmentation: axis = 'Ship Days Bucket'[Bucket] (disconnected table).
+        VAR _MinDays = MIN ( 'Ship Days Bucket'[Min Days] )
+        VAR _MaxDays = MAX ( 'Ship Days Bucket'[Max Days] )
+        RETURN
+            CALCULATE (
+                [Orders],
+                Sales[Days to Ship] >= _MinDays && Sales[Days to Ship] <= _MaxDays
+            )
+
+// Expected: shipped 809, late 37, open 21, on-time 95.43%, avg days to ship 8.49
+EVALUATE
+ROW (
+    "Shipped", [Shipped Orders],
+    "Late", [Late Orders],
+    "Open", [Open Orders],
+    "On-time %", [On-Time Ship %],
+    "Avg days to ship", [Avg Days to Ship],
+    "Avg days late", [Avg Days Late]
+)

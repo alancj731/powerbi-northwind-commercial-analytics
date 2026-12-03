@@ -1,0 +1,164 @@
+// =====================================================================================
+// 04 - CALCULATION GROUP "Time Intelligence"
+//
+// One calculation group replaces dozens of "Sales PY", "Orders YTD", "Margin YoY %" ...
+// measures: every measure in the model gets every time calculation for free.
+//
+// CREATE IT (Model view):
+//   1. Home > Calculation group. Power BI creates a table "Calculation group" with one item
+//      and switches ON "Discourage implicit measures" (from now on every value in a visual
+//      must be an explicit measure - that is intended).
+//   2. Rename the table  -> Time Intelligence
+//      Rename the column -> Period
+//      Set Precedence    -> 10   (Properties pane of the calculation group)
+//   3. Create the items below IN THIS ORDER (the order = ordinal = sort order in visuals).
+//      For "YoY %" switch ON "Dynamic format string" and paste the format expression.
+//
+// DESIGN DECISIONS
+//   * Prior-year items only compare dates UP TO THE LAST SALE: in 2026 (data ends 6 May)
+//     "PY" returns 1 Jan - 6 May 2025, not the whole of 2025 -> YoY % is like-for-like.
+//   * YTD / QTD / MTD / rolling items return BLANK for periods after the last sale, so a
+//     line chart doesn't draw a flat YTD line across empty future months.
+//   * The last-sale date is computed inline from the column (not via a measure reference):
+//     inside a calculation item every measure reference would itself be re-evaluated
+//     through the calculation group, which is easy to get wrong.
+// =====================================================================================
+
+
+// ---------------------------------------------------------------- Item 0: Current
+SELECTEDMEASURE ()
+
+
+// ---------------------------------------------------------------- Item 1: MTD
+VAR _LastSale = CALCULATE ( MAX ( Sales[Order Date] ), REMOVEFILTERS () )
+RETURN
+    IF (
+        MIN ( 'Date'[Date] ) <= _LastSale,
+        CALCULATE ( SELECTEDMEASURE (), DATESMTD ( 'Date'[Date] ) )
+    )
+
+
+// ---------------------------------------------------------------- Item 2: QTD
+VAR _LastSale = CALCULATE ( MAX ( Sales[Order Date] ), REMOVEFILTERS () )
+RETURN
+    IF (
+        MIN ( 'Date'[Date] ) <= _LastSale,
+        CALCULATE ( SELECTEDMEASURE (), DATESQTD ( 'Date'[Date] ) )
+    )
+
+
+// ---------------------------------------------------------------- Item 3: YTD
+VAR _LastSale = CALCULATE ( MAX ( Sales[Order Date] ), REMOVEFILTERS () )
+RETURN
+    IF (
+        MIN ( 'Date'[Date] ) <= _LastSale,
+        CALCULATE ( SELECTEDMEASURE (), DATESYTD ( 'Date'[Date] ) )
+    )
+
+
+// ---------------------------------------------------------------- Item 4: FYTD
+// Fiscal year ends 30 June. The year-end string is parsed with the MODEL culture:
+// "6/30" is correct for an en-US model; use "30/6" if your model locale is day-first.
+VAR _LastSale = CALCULATE ( MAX ( Sales[Order Date] ), REMOVEFILTERS () )
+RETURN
+    IF (
+        MIN ( 'Date'[Date] ) <= _LastSale,
+        CALCULATE ( SELECTEDMEASURE (), DATESYTD ( 'Date'[Date], "6/30" ) )
+    )
+
+
+// ---------------------------------------------------------------- Item 5: PY
+VAR _LastSale = CALCULATE ( MAX ( Sales[Order Date] ), REMOVEFILTERS () )
+VAR _DatesWithSales = FILTER ( VALUES ( 'Date'[Date] ), 'Date'[Date] <= _LastSale )
+RETURN
+    CALCULATE ( SELECTEDMEASURE (), SAMEPERIODLASTYEAR ( _DatesWithSales ) )
+
+
+// ---------------------------------------------------------------- Item 6: PY YTD
+VAR _LastSale = CALCULATE ( MAX ( Sales[Order Date] ), REMOVEFILTERS () )
+VAR _YtdDatesWithSales =
+    FILTER ( DATESYTD ( 'Date'[Date] ), 'Date'[Date] <= _LastSale )
+RETURN
+    IF (
+        MIN ( 'Date'[Date] ) <= _LastSale,
+        CALCULATE ( SELECTEDMEASURE (), SAMEPERIODLASTYEAR ( _YtdDatesWithSales ) )
+    )
+
+
+// ---------------------------------------------------------------- Item 7: YoY Change
+VAR _LastSale = CALCULATE ( MAX ( Sales[Order Date] ), REMOVEFILTERS () )
+VAR _DatesWithSales = FILTER ( VALUES ( 'Date'[Date] ), 'Date'[Date] <= _LastSale )
+VAR _Current = CALCULATE ( SELECTEDMEASURE (), _DatesWithSales )
+VAR _PriorYear = CALCULATE ( SELECTEDMEASURE (), SAMEPERIODLASTYEAR ( _DatesWithSales ) )
+RETURN
+    IF ( NOT ISBLANK ( _Current ) && NOT ISBLANK ( _PriorYear ), _Current - _PriorYear )
+
+
+// ---------------------------------------------------------------- Item 8: YoY %
+VAR _LastSale = CALCULATE ( MAX ( Sales[Order Date] ), REMOVEFILTERS () )
+VAR _DatesWithSales = FILTER ( VALUES ( 'Date'[Date] ), 'Date'[Date] <= _LastSale )
+VAR _Current = CALCULATE ( SELECTEDMEASURE (), _DatesWithSales )
+VAR _PriorYear = CALCULATE ( SELECTEDMEASURE (), SAMEPERIODLASTYEAR ( _DatesWithSales ) )
+RETURN
+    IF (
+        NOT ISBLANK ( _Current ) && NOT ISBLANK ( _PriorYear ),
+        DIVIDE ( _Current - _PriorYear, _PriorYear )
+    )
+
+// Item 8 "YoY %" -> Dynamic format string expression:
+"+0.0%;-0.0%;0.0%"
+
+
+// ---------------------------------------------------------------- Item 9: Rolling 3M
+VAR _LastSale = CALCULATE ( MAX ( Sales[Order Date] ), REMOVEFILTERS () )
+VAR _PeriodEnd = MIN ( MAX ( 'Date'[Date] ), _LastSale )
+RETURN
+    IF (
+        MIN ( 'Date'[Date] ) <= _LastSale,
+        CALCULATE ( SELECTEDMEASURE (), DATESINPERIOD ( 'Date'[Date], _PeriodEnd, -3, MONTH ) )
+    )
+
+
+// ---------------------------------------------------------------- Item 10: Rolling 12M
+VAR _LastSale = CALCULATE ( MAX ( Sales[Order Date] ), REMOVEFILTERS () )
+VAR _PeriodEnd = MIN ( MAX ( 'Date'[Date] ), _LastSale )
+RETURN
+    IF (
+        MIN ( 'Date'[Date] ) <= _LastSale,
+        CALCULATE ( SELECTEDMEASURE (), DATESINPERIOD ( 'Date'[Date], _PeriodEnd, -12, MONTH ) )
+    )
+
+
+// =====================================================================================
+// AFTER the calculation group exists: convenience measures that apply a calculation item
+// from inside a measure (CALCULATE with a filter on the calculation-group column).
+// Run the block below in DAX query view and "Update model with changes".
+// Static format for "Sales YoY %": +0.0%;-0.0%;0.0%
+// =====================================================================================
+DEFINE
+    MEASURE '_Measures'[Sales PY] =
+        CALCULATE ( [Sales Amount], 'Time Intelligence'[Period] = "PY" )
+
+    MEASURE '_Measures'[Sales YoY Change] =
+        CALCULATE ( [Sales Amount], 'Time Intelligence'[Period] = "YoY Change" )
+
+    MEASURE '_Measures'[Sales YoY %] =
+        CALCULATE ( [Sales Amount], 'Time Intelligence'[Period] = "YoY %" )
+
+    MEASURE '_Measures'[Sales YTD] =
+        CALCULATE ( [Sales Amount], 'Time Intelligence'[Period] = "YTD" )
+
+    MEASURE '_Measures'[Sales PY YTD] =
+        CALCULATE ( [Sales Amount], 'Time Intelligence'[Period] = "PY YTD" )
+
+// Expected (USD) for 2025: Sales 617,085.20 - PY (Jul-Dec 2024 only) 208,083.97
+// For 2026 (data until 6 May): PY = Jan 1 - May 6, 2025 -> like-for-like YoY %.
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Date'[Year],
+    "Sales", [Sales Amount],
+    "Sales PY", [Sales PY],
+    "YoY %", [Sales YoY %],
+    "YTD", [Sales YTD]
+)
+ORDER BY 'Date'[Year]

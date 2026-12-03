@@ -1,0 +1,10 @@
+UserPrincipalName,EmployeeID,EmployeeName,ExpectedVisibility
+nancy.davolio@yourtenant.onmicrosoft.com,1,Nancy Davolio,Own sales only
+andrew.fuller@yourtenant.onmicrosoft.com,2,Andrew Fuller,Everyone (top of hierarchy)
+janet.leverling@yourtenant.onmicrosoft.com,3,Janet Leverling,Own sales only
+margaret.peacock@yourtenant.onmicrosoft.com,4,Margaret Peacock,Own sales only
+steven.buchanan@yourtenant.onmicrosoft.com,5,Steven Buchanan,"Self + Michael Suyama, Robert King, Anne Dodsworth"
+michael.suyama@yourtenant.onmicrosoft.com,6,Michael Suyama,Own sales only
+robert.king@yourtenant.onmicrosoft.com,7,Robert King,Own sales only
+laura.callahan@yourtenant.onmicrosoft.com,8,Laura Callahan,Own sales only
+anne.dodsworth@yourtenant.onmicrosoft.com,9,Anne Dodsworth,Own sales only

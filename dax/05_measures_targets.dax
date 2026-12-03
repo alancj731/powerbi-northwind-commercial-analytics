@@ -1,0 +1,84 @@
+// =====================================================================================
+// 05 - TARGETS: a fact table at a DIFFERENT GRANULARITY
+//
+// Sales grain   : Day   x Product  x Employee x Customer
+// Targets grain : Month x Category x Employee            (no customer, no shipper, no day)
+//
+// Relationships: Targets[Month Start] -> Date[Date], Targets[Employee ID] -> Employee.
+// Category has NO physical relationship: TREATAS projects the visible Product categories
+// onto Targets[Category ID] (a "virtual relationship").
+//
+// The measure only returns a value when the report is at (or above) target granularity:
+//   * all products of the visible categories are visible   (no product/supplier filter)
+//   * all days of the visible months are visible            (no week/day filter)
+//   * no filter on dimensions Targets doesn't have          (customer, country, shipper)
+// Otherwise a category target would be shown next to a single product's sales - wrong.
+// =====================================================================================
+
+DEFINE
+    MEASURE '_Measures'[Target Amount (Base)] =
+        // Converted at the rate of each target's month-start date. Hidden helper.
+        VAR _Currency = [Selected Currency]
+        RETURN
+            IF (
+                _Currency = "USD",
+                SUM ( Targets[Target Amount] ),
+                SUMX (
+                    SUMMARIZE ( Targets, 'Date'[Date] ),
+                    CALCULATE ( SUM ( Targets[Target Amount] ) )
+                        * CALCULATE ( MAX ( 'FX Rate'[Rate] ), 'FX Rate'[Currency Code] = _Currency )
+                )
+            )
+
+    MEASURE '_Measures'[Target Amount] =
+        VAR _VisibleProducts = COUNTROWS ( 'Product' )
+        VAR _ProductsInVisibleCategories =
+            CALCULATE ( COUNTROWS ( 'Product' ), REMOVEFILTERS ( 'Product' ), VALUES ( 'Product'[Category ID] ) )
+        VAR _VisibleDays = COUNTROWS ( 'Date' )
+        VAR _DaysInVisibleMonths =
+            CALCULATE ( COUNTROWS ( 'Date' ), REMOVEFILTERS ( 'Date' ), VALUES ( 'Date'[Month Start] ) )
+        VAR _HasForeignFilter =
+            ISCROSSFILTERED ( 'Customer' ) || ISCROSSFILTERED ( 'Country' ) || ISCROSSFILTERED ( 'Shipper' )
+        VAR _IsTargetGrain =
+            _VisibleProducts = _ProductsInVisibleCategories
+                && _VisibleDays = _DaysInVisibleMonths
+                && NOT _HasForeignFilter
+        RETURN
+            IF (
+                _IsTargetGrain,
+                CALCULATE (
+                    [Target Amount (Base)],
+                    TREATAS ( VALUES ( 'Product'[Category ID] ), Targets[Category ID] )
+                )
+            )
+
+    MEASURE '_Measures'[Target Variance] =
+        VAR _Target = [Target Amount]
+        RETURN
+            IF ( NOT ISBLANK ( _Target ), [Sales Amount] - _Target )
+
+    MEASURE '_Measures'[Target Attainment %] =
+        DIVIDE ( [Sales Amount], [Target Amount] )
+
+    MEASURE '_Measures'[Target Attainment Status] =
+        // Text + icon for cards/tables - status is never shown by colour alone.
+        VAR _Attainment = [Target Attainment %]
+        RETURN
+            SWITCH (
+                TRUE (),
+                ISBLANK ( _Attainment ), BLANK (),
+                _Attainment >= 1, "▲ On target",
+                _Attainment >= 0.9, "● Close (90-100%)",
+                "▼ Below target"
+            )
+
+// Expected (USD): targets 2024 = 300,470 / 2025 = 694,940 / 2026 = 471,480
+//                 attainment 69.3% / 88.8% / 93.5%
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Date'[Year],
+    "Sales", [Sales Amount],
+    "Target", [Target Amount],
+    "Attainment", [Target Attainment %]
+)
+ORDER BY 'Date'[Year]

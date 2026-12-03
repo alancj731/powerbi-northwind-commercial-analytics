@@ -1,0 +1,126 @@
+// =====================================================================================
+// 11 - PROFITABILITY  (secured: Object-Level Security hides Sales[Cost Amount] and the
+//      'Product Cost' table from non-executive roles. Every measure below references
+//      Sales[Cost Amount] directly or indirectly, so OLS restricts them AUTOMATICALLY -
+//      there is no way to secure a measure itself; it inherits from what it references.)
+//
+//      Also includes the price-volume-mix (PVM) analysis, which does NOT use costs and
+//      stays available to everyone.
+// =====================================================================================
+
+DEFINE
+    MEASURE '_Measures'[COGS] =
+        VAR _Currency = [Selected Currency]
+        RETURN
+            IF (
+                _Currency = "USD",
+                SUM ( Sales[Cost Amount] ),
+                SUMX (
+                    SUMMARIZE ( Sales, 'Date'[Date] ),
+                    CALCULATE ( SUM ( Sales[Cost Amount] ) )
+                        * CALCULATE ( MAX ( 'FX Rate'[Rate] ), 'FX Rate'[Currency Code] = _Currency )
+                )
+            )
+
+    MEASURE '_Measures'[Gross Margin] =
+        [Sales Amount] - [COGS]
+
+    MEASURE '_Measures'[Gross Margin %] =
+        DIVIDE ( [Gross Margin], [Sales Amount] )
+
+    MEASURE '_Measures'[Contribution Margin] =
+        [Gross Margin] - [Freight]
+
+    MEASURE '_Measures'[Contribution Margin %] =
+        DIVIDE ( [Contribution Margin], [Sales Amount] )
+
+    MEASURE '_Measures'[GM % Without Discounts] =
+        // What margin would have been at list price -> the gap is "margin given away".
+        DIVIDE ( [Gross Amount] - [COGS], [Gross Amount] )
+
+    MEASURE '_Measures'[Negative Margin Lines] =
+        COUNTROWS ( FILTER ( Sales, Sales[Net Amount] < Sales[Cost Amount] ) )
+
+    MEASURE '_Measures'[P&L Value] =
+        // Rows of the P&L matrix / waterfall come from the disconnected 'P&L Line' table.
+        SWITCH (
+            SELECTEDVALUE ( 'P&L Line'[Line] ),
+            "Gross Sales", [Gross Amount],
+            "Discounts", - [Discount Amount],
+            "Net Sales", [Sales Amount],
+            "COGS", - [COGS],
+            "Gross Margin", [Gross Margin],
+            "Freight", - [Freight],
+            "Contribution Margin", [Contribution Margin]
+        )
+
+    MEASURE '_Measures'[P&L % of Net Sales] =
+        DIVIDE ( [P&L Value], [Sales Amount] )
+
+    // ---------------------------------------------------------------- price-volume-mix
+    // CY vs PY sales bridge, product by product:
+    //   Volume effect = (Q1 - Q0) * P0      for products sold last year
+    //   Price effect  = (P1 - P0) * Q1      for products sold in both years
+    //   New products  = R1                  for products not sold last year
+    //   PY + Volume + Price + New = CY   (reconciles exactly - check with the EVALUATE below)
+    // Use it in USD: in another currency, FX movements are folded into the price effect.
+    MEASURE '_Measures'[PVM Volume Effect] =
+        SUMX (
+            VALUES ( 'Product'[Product ID] ),
+            VAR _Q1 = [Quantity]
+            VAR _Q0 = CALCULATE ( [Quantity], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+            VAR _R0 = CALCULATE ( [Sales Amount], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+            VAR _P0 = DIVIDE ( _R0, _Q0 )
+            RETURN
+                IF ( _Q0 > 0, ( _Q1 - _Q0 ) * _P0 )
+        )
+
+    MEASURE '_Measures'[PVM Price Effect] =
+        SUMX (
+            VALUES ( 'Product'[Product ID] ),
+            VAR _Q1 = [Quantity]
+            VAR _R1 = [Sales Amount]
+            VAR _Q0 = CALCULATE ( [Quantity], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+            VAR _R0 = CALCULATE ( [Sales Amount], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+            RETURN
+                IF ( _Q0 > 0 && _Q1 > 0, ( DIVIDE ( _R1, _Q1 ) - DIVIDE ( _R0, _Q0 ) ) * _Q1 )
+        )
+
+    MEASURE '_Measures'[PVM New Product Effect] =
+        SUMX (
+            VALUES ( 'Product'[Product ID] ),
+            VAR _Q0 = CALCULATE ( [Quantity], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+            RETURN
+                IF ( NOT ( _Q0 > 0 ), [Sales Amount] )
+        )
+
+    MEASURE '_Measures'[PVM Value] =
+        SWITCH (
+            SELECTEDVALUE ( 'PVM Step'[Step] ),
+            "Prior Year Sales", CALCULATE ( [Sales Amount], SAMEPERIODLASTYEAR ( 'Date'[Date] ) ),
+            "Volume", [PVM Volume Effect],
+            "Price", [PVM Price Effect],
+            "New Products", [PVM New Product Effect]
+        )
+
+// Expected (USD, all years): COGS 845,298.00 ; Gross Margin 420,495.04 (33.22%) ; 23 negative-margin lines
+EVALUATE
+ROW (
+    "Sales", [Sales Amount],
+    "COGS", [COGS],
+    "GM", [Gross Margin],
+    "GM %", [Gross Margin %],
+    "Contribution", [Contribution Margin],
+    "Negative lines", [Negative Margin Lines]
+)
+
+// PVM must reconcile: CY - PY = Volume + Price + New (compare the two columns).
+// Jul-Dec 2025 vs Jul-Dec 2024 is the first period with a full prior year.
+EVALUATE
+CALCULATETABLE (
+    ROW (
+        "CY - PY", [Sales Amount] - CALCULATE ( [Sales Amount], SAMEPERIODLASTYEAR ( 'Date'[Date] ) ),
+        "Volume + Price + New", [PVM Volume Effect] + [PVM Price Effect] + [PVM New Product Effect]
+    ),
+    'Date'[Year Month Number] >= 202507 && 'Date'[Year Month Number] <= 202512
+)

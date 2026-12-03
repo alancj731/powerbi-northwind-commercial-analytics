@@ -1,0 +1,101 @@
+// =====================================================================================
+// 12 - UI & SECURITY HELPERS: dynamic titles, narrative text, colours, "who am I"
+//
+// NOTE: the Smart Narrative and Q&A visuals are NOT supported on models that use
+// object-level security, so the narrative below is built with plain DAX - which is also
+// fully deterministic and reviewable.
+// =====================================================================================
+
+DEFINE
+    // ---------------------------------------------------------------- labels & titles
+    MEASURE '_Measures'[Selected Period Label] =
+        VAR _First = MIN ( 'Date'[Date] )
+        VAR _Last = MIN ( MAX ( 'Date'[Date] ), [Last Sale Date] )
+        RETURN
+            FORMAT ( _First, "mmm yyyy", "en-US" ) & " – " & FORMAT ( _Last, "mmm yyyy", "en-US" )
+
+    MEASURE '_Measures'[Page Subtitle] =
+        [Selected Period Label] & "  ·  Amounts in " & [Selected Currency]
+
+    MEASURE '_Measures'[Last Refresh Label] =
+        "Data refreshed " & FORMAT ( MAX ( 'Last Refresh'[Last Refresh (UTC)] ), "yyyy-mm-dd hh:nn", "en-US" ) & " UTC"
+
+    MEASURE '_Measures'[Trend Chart Title] =
+        // Use with a field parameter: Format > Title > fx > this measure
+        "Monthly " & SELECTEDVALUE ( 'Metric Selector'[Metric Selector], "Sales" ) & " vs prior year"
+
+    MEASURE '_Measures'[Executive Narrative] =
+        VAR _Sales = [Sales Amount]
+        VAR _FormatString = SELECTEDVALUE ( 'Currency'[Format String], "$#,0" )
+        VAR _YoY = [Sales YoY %]
+        VAR _CategorySales = ADDCOLUMNS ( VALUES ( 'Product'[Category] ), "@Sales", [Sales Amount] )
+        VAR _TopCategory = TOPN ( 1, _CategorySales, [@Sales], DESC )
+        VAR _TopCategoryName = MAXX ( _TopCategory, 'Product'[Category] )
+        VAR _TopCategoryShare = DIVIDE ( MAXX ( _TopCategory, [@Sales] ), _Sales )
+        VAR _NewCustomers = [New Customers]
+        VAR _OnTime = [On-Time Ship %]
+        RETURN
+            IF (
+                NOT ISBLANK ( _Sales ),
+                "Sales reached " & FORMAT ( _Sales, _FormatString, "en-US" )
+                    & IF (
+                        NOT ISBLANK ( _YoY ),
+                        ", " & IF ( _YoY >= 0, "up ", "down " ) & FORMAT ( ABS ( _YoY ), "0.0%", "en-US" )
+                            & " on the same period last year"
+                    )
+                    & ". " & _TopCategoryName & " is the largest category with "
+                    & FORMAT ( _TopCategoryShare, "0%", "en-US" ) & " of sales. "
+                    & FORMAT ( _NewCustomers, "#,0", "en-US" ) & " new customer"
+                    & IF ( _NewCustomers <> 1, "s" ) & " placed a first order, and "
+                    & FORMAT ( _OnTime, "0.0%", "en-US" ) & " of shipped orders left on time."
+            )
+
+    // ---------------------------------------------------------------- conditional-format colours
+    // Format > (any colour) > fx > Format style "Field value" > pick the measure.
+    MEASURE '_Measures'[Color YoY] =
+        VAR _YoY = [Sales YoY %]
+        RETURN
+            SWITCH ( TRUE (), ISBLANK ( _YoY ), "#666666", _YoY >= 0, "#006c10", "#dc3c3d" )
+
+    MEASURE '_Measures'[Color Attainment] =
+        VAR _Attainment = [Target Attainment %]
+        RETURN
+            SWITCH (
+                TRUE (),
+                ISBLANK ( _Attainment ), "#666666",
+                _Attainment >= 1, "#006c10",
+                _Attainment >= 0.9, "#b07800",
+                "#dc3c3d"
+            )
+
+    // ---------------------------------------------------------------- security helpers
+    // Put these on the "About & Security" page and test with View as / Test as role.
+    MEASURE '_Measures'[Current User] =
+        USERPRINCIPALNAME ()
+
+    MEASURE '_Measures'[Current Employee] =
+        VAR _EmployeeId =
+            LOOKUPVALUE ( 'Security User'[Employee ID], 'Security User'[User Principal Name], USERPRINCIPALNAME () )
+        RETURN
+            COALESCE (
+                LOOKUPVALUE ( Employee[Employee Name], Employee[Employee ID], _EmployeeId ),
+                "(not mapped to an employee)"
+            )
+
+    MEASURE '_Measures'[Visible Employees] =
+        CONCATENATEX ( VALUES ( Employee[Employee Name] ), Employee[Employee Name], ", ", Employee[Employee Name], ASC )
+
+    MEASURE '_Measures'[Visible Markets] =
+        CONCATENATEX ( VALUES ( 'Country'[Market] ), 'Country'[Market], ", ", 'Country'[Market], ASC )
+
+    MEASURE '_Measures'[Visible Sales Rows] =
+        COUNTROWS ( Sales )
+
+EVALUATE
+ROW (
+    "Narrative", [Executive Narrative],
+    "Subtitle", [Page Subtitle],
+    "User", [Current User],
+    "Employee", [Current Employee],
+    "Visible markets", [Visible Markets]
+)

@@ -1,0 +1,28 @@
+// =====================================================================================
+// 12 - FIELD PARAMETERS (Modeling > New parameter > Fields)
+//
+// Field parameters let the report reader swap the measure or the dimension of a visual
+// with a slicer - one visual instead of five bookmarked copies.
+// Build them in the UI (drag the fields in this order, tick "Add slicer to this page");
+// Power BI generates exactly the DAX below - compare after creating.
+//
+// Deliberately NOT included: Gross Margin / COGS. They are OLS-secured; a field parameter
+// that references a secured measure breaks for restricted users on every page it's used.
+// =====================================================================================
+
+Metric Selector = {
+    ("Sales", NAMEOF('_Measures'[Sales Amount]), 0),
+    ("Orders", NAMEOF('_Measures'[Orders]), 1),
+    ("Active Customers", NAMEOF('_Measures'[Active Customers]), 2),
+    ("Avg Order Value", NAMEOF('_Measures'[Avg Order Value]), 3),
+    ("Quantity", NAMEOF('_Measures'[Quantity]), 4)
+}
+
+
+Dimension Selector = {
+    ("Category", NAMEOF('Product'[Category]), 0),
+    ("Market", NAMEOF('Country'[Market]), 1),
+    ("Country", NAMEOF('Country'[Country]), 2),
+    ("Sales Rep", NAMEOF('Employee'[Employee Name]), 3),
+    ("Shipper", NAMEOF('Shipper'[Shipper]), 4)
+}

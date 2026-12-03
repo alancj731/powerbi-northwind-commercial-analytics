@@ -1,0 +1,165 @@
+// =====================================================================================
+// 03 - CORE MEASURES: helpers, sales, window-function time measures
+//
+// HOW TO USE (Power BI Desktop > DAX query view):
+//   1. Make sure the measure table '_Measures' exists (GUIDE.md, Phase 3).
+//   2. Paste this whole file into a new DAX query tab and press Run (F5).
+//      The EVALUATE at the bottom shows a validation table - compare with the expected values.
+//   3. Click "Update model with changes" (top ribbon) -> every DEFINE MEASURE is added to the model.
+//   4. Set display folders / format strings (Phase 4.6). Money measures get a DYNAMIC
+//      format string: SELECTEDVALUE ( 'Currency'[Format String], "$#,0" )
+//
+// CURRENCY CONVERSION PATTERN
+//   Amounts are stored in USD. 'FX Rate' holds a rate for every day x currency, so each
+//   money measure converts at the DAILY rate of the transaction date:
+//       SUMX ( SUMMARIZE ( Sales, 'Date'[Date] ),  <USD amount of that day>  *  <rate of that day> )
+//   Every measure built on top of these (margin, AOV, YoY, ...) is automatically converted.
+//   The rate lookup is written INLINE (a column aggregation, not a measure reference) so the
+//   result never depends on how calculation items treat nested measure references.
+// =====================================================================================
+
+DEFINE
+    // ---------------------------------------------------------------- 00 Helpers
+    MEASURE '_Measures'[Selected Currency] =
+        SELECTEDVALUE ( 'Currency'[Currency Code], "USD" )
+
+    MEASURE '_Measures'[FX Rate (Selected)] =
+        // Rate of the date(s) in context for the selected currency (1 for USD). Display/tooltip only.
+        VAR _Currency = [Selected Currency]
+        RETURN
+            CALCULATE ( MAX ( 'FX Rate'[Rate] ), 'FX Rate'[Currency Code] = _Currency )
+
+    MEASURE '_Measures'[Last Sale Date] =
+        // Last order date visible to the user (RLS still applies - REMOVEFILTERS can't bypass it).
+        CALCULATE ( MAX ( Sales[Order Date] ), REMOVEFILTERS () )
+
+    // ---------------------------------------------------------------- 01 Sales
+    MEASURE '_Measures'[Sales Amount] =
+        VAR _Currency = [Selected Currency]
+        RETURN
+            IF (
+                _Currency = "USD",
+                SUM ( Sales[Net Amount] ),
+                SUMX (
+                    SUMMARIZE ( Sales, 'Date'[Date] ),
+                    CALCULATE ( SUM ( Sales[Net Amount] ) ) * CALCULATE ( MAX ( 'FX Rate'[Rate] ), 'FX Rate'[Currency Code] = _Currency )
+                )
+            )
+
+    MEASURE '_Measures'[Sales Amount (USD)] =
+        // Currency-independent version (used for ranking / segmentation thresholds).
+        SUM ( Sales[Net Amount] )
+
+    MEASURE '_Measures'[Gross Amount] =
+        VAR _Currency = [Selected Currency]
+        RETURN
+            IF (
+                _Currency = "USD",
+                SUM ( Sales[Gross Amount] ),
+                SUMX (
+                    SUMMARIZE ( Sales, 'Date'[Date] ),
+                    CALCULATE ( SUM ( Sales[Gross Amount] ) ) * CALCULATE ( MAX ( 'FX Rate'[Rate] ), 'FX Rate'[Currency Code] = _Currency )
+                )
+            )
+
+    MEASURE '_Measures'[Discount Amount] =
+        [Gross Amount] - [Sales Amount]
+
+    MEASURE '_Measures'[Discount %] =
+        DIVIDE ( [Discount Amount], [Gross Amount] )
+
+    MEASURE '_Measures'[Quantity] =
+        SUM ( Sales[Quantity] )
+
+    MEASURE '_Measures'[Orders] =
+        DISTINCTCOUNT ( Sales[Order ID] )
+
+    MEASURE '_Measures'[Order Lines] =
+        COUNTROWS ( Sales )
+
+    MEASURE '_Measures'[Avg Order Value] =
+        DIVIDE ( [Sales Amount], [Orders] )
+
+    MEASURE '_Measures'[Avg Net Unit Price] =
+        DIVIDE ( [Sales Amount], [Quantity] )
+
+    MEASURE '_Measures'[Freight] =
+        VAR _Currency = [Selected Currency]
+        RETURN
+            IF (
+                _Currency = "USD",
+                SUM ( Sales[Freight Allocated] ),
+                SUMX (
+                    SUMMARIZE ( Sales, 'Date'[Date] ),
+                    CALCULATE ( SUM ( Sales[Freight Allocated] ) ) * CALCULATE ( MAX ( 'FX Rate'[Rate] ), 'FX Rate'[Currency Code] = _Currency )
+                )
+            )
+
+    MEASURE '_Measures'[Freight % of Sales] =
+        DIVIDE ( [Freight], [Sales Amount] )
+
+    MEASURE '_Measures'[Sales Amount by Ship Date] =
+        // Inactive relationship Sales[Ship Date] -> Date[Date], switched on for this measure only.
+        CALCULATE ( [Sales Amount], USERELATIONSHIP ( Sales[Ship Date], 'Date'[Date] ) )
+
+    // ---------------------------------------------------------------- 02 Time (window functions)
+    // WINDOW / OFFSET work on the rows of a visual. They need the month on the axis, hence ISINSCOPE.
+    // The relation lists BOTH Year Month and its sort column, because Power BI adds the
+    // sort-by column to the visual's query.
+    MEASURE '_Measures'[Sales 3M Moving Avg] =
+        IF (
+            ISINSCOPE ( 'Date'[Year Month] ),
+            AVERAGEX (
+                WINDOW (
+                    -2, REL, 0, REL,
+                    ALLSELECTED ( 'Date'[Year Month], 'Date'[Year Month Number] ),
+                    ORDERBY ( 'Date'[Year Month Number], ASC )
+                ),
+                [Sales Amount]
+            )
+        )
+
+    MEASURE '_Measures'[Sales Running Total] =
+        IF (
+            ISINSCOPE ( 'Date'[Year Month] ),
+            CALCULATE (
+                [Sales Amount],
+                WINDOW (
+                    1, ABS, 0, REL,
+                    ALLSELECTED ( 'Date'[Year Month], 'Date'[Year Month Number] ),
+                    ORDERBY ( 'Date'[Year Month Number], ASC )
+                )
+            )
+        )
+
+    MEASURE '_Measures'[Sales MoM %] =
+        IF (
+            ISINSCOPE ( 'Date'[Year Month] ),
+            VAR _Current = [Sales Amount]
+            VAR _Previous =
+                CALCULATE (
+                    [Sales Amount],
+                    OFFSET (
+                        -1,
+                        ALLSELECTED ( 'Date'[Year Month], 'Date'[Year Month Number] ),
+                        ORDERBY ( 'Date'[Year Month Number], ASC )
+                    )
+                )
+            RETURN
+                DIVIDE ( _Current - _Previous, _Previous )
+        )
+
+// ---------------------------------------------------------------- validation
+// Expected (USD): 2024 = 208,083.97 / 2025 = 617,085.20 / 2026 = 440,623.87
+//                 Orders 152 / 408 / 270 ; total freight 64,942.69
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Date'[Year],
+    "Sales", [Sales Amount],
+    "Gross", [Gross Amount],
+    "Discount %", [Discount %],
+    "Orders", [Orders],
+    "AOV", [Avg Order Value],
+    "Freight", [Freight]
+)
+ORDER BY 'Date'[Year]

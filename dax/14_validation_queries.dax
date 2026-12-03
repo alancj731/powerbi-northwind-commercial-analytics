@@ -1,0 +1,59 @@
+// =====================================================================================
+// 14 - MODEL VALIDATION (DAX query view - nothing to add to the model)
+// Run after Phase 4. Every number must match scripts/expected_values.py (USD, offset 28).
+// Select USD (or nothing) in the Currency slicer - DAX query view has no slicers anyway.
+// =====================================================================================
+
+// ---- 1. Row counts -------------------------------------------------------------------
+// Expected: Sales 2155, Customer 91, Product 77, Employee 9, Shipper 3, Country 21,
+//           Date 1096 (2024-01-01 .. 2026-12-31), Targets 1728, Currency 8
+EVALUATE
+{
+    ( "Sales", COUNTROWS ( Sales ) ),
+    ( "Customer", COUNTROWS ( Customer ) ),
+    ( "Product", COUNTROWS ( 'Product' ) ),
+    ( "Employee", COUNTROWS ( Employee ) ),
+    ( "Shipper", COUNTROWS ( Shipper ) ),
+    ( "Country", COUNTROWS ( 'Country' ) ),
+    ( "Date", COUNTROWS ( 'Date' ) ),
+    ( "Targets", COUNTROWS ( Targets ) ),
+    ( "Currency", COUNTROWS ( 'Currency' ) ),
+    ( "FX Rate", COUNTROWS ( 'FX Rate' ) )
+}
+
+// ---- 2. Headline numbers -----------------------------------------------------------------
+// Expected: Sales 1,265,793.04 | Gross 1,354,458.59 | Discount 88,665.55 | Freight 64,942.69
+//           Orders 830 | Active customers 89 | Target 1,466,890 | Last sale 2026-05-06
+EVALUATE
+ROW (
+    "Sales", [Sales Amount],
+    "Gross", [Gross Amount],
+    "Discount", [Discount Amount],
+    "Freight", [Freight],
+    "Orders", [Orders],
+    "Active customers", [Active Customers],
+    "Target", [Target Amount],
+    "Last sale", [Last Sale Date]
+)
+
+// ---- 3. Markets (static RLS check values) --------------------------------------------------
+// Expected: Europe 774,574.56 | North America 295,780.90 | Latin America 195,437.58
+EVALUATE
+SUMMARIZECOLUMNS ( 'Country'[Market], "Sales", [Sales Amount] )
+
+// ---- 4. Org hierarchy (dynamic RLS check values) ------------------------------------------
+// Expected: Steven Buchanan's sub-tree (5, 6, 7, 9) = 344,581.71
+EVALUATE
+ROW (
+    "Steven Buchanan team",
+    CALCULATE ( [Sales Amount], FILTER ( Employee, PATHCONTAINS ( Employee[Manager Path], 5 ) ) )
+)
+
+// ---- 5. Currency conversion sanity check ----------------------------------------------------
+// EUR total must be roughly 0.9x the USD total (EUR/USD ~0.85-0.95 in 2024-2026).
+EVALUATE
+ADDCOLUMNS (
+    VALUES ( 'Currency'[Currency Code] ),
+    "Sales in currency", CALCULATE ( [Sales Amount] ),
+    "Implied avg rate", DIVIDE ( CALCULATE ( [Sales Amount] ), [Sales Amount (USD)] )
+)

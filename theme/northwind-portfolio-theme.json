@@ -1,0 +1,71 @@
+{
+  "name": "Northwind Portfolio",
+  "dataColors": [
+    "#257de0",
+    "#f47230",
+    "#00b894",
+    "#f2a600",
+    "#ee7fac",
+    "#008a17",
+    "#6a4ce2",
+    "#ec4647"
+  ],
+  "foreground": "#191919",
+  "foregroundNeutralSecondary": "#666666",
+  "foregroundNeutralTertiary": "#9c9c9c",
+  "background": "#ffffff",
+  "backgroundLight": "#f9f9f9",
+  "backgroundNeutral": "#e7e7e7",
+  "tableAccent": "#257de0",
+  "hyperlink": "#1b64be",
+  "visitedHyperlink": "#6a4ce2",
+  "good": "#0aac23",
+  "neutral": "#fbb315",
+  "bad": "#dc3c3d",
+  "maximum": "#0e3d7e",
+  "center": "#519ced",
+  "minimum": "#cce3fd",
+  "null": "#c2c2c2",
+  "textClasses": {
+    "callout": { "fontSize": 28, "fontFace": "Segoe UI Semibold", "color": "#191919" },
+    "title": { "fontSize": 12, "fontFace": "Segoe UI Semibold", "color": "#191919" },
+    "header": { "fontSize": 12, "fontFace": "Segoe UI Semibold", "color": "#191919" },
+    "label": { "fontSize": 10, "fontFace": "Segoe UI", "color": "#666666" }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [{ "show": true, "color": { "solid": { "color": "#ffffff" } }, "transparency": 0 }],
+        "border": [{ "show": true, "color": { "solid": { "color": "#e7e7e7" } }, "radius": 6 }],
+        "dropShadow": [{ "show": false }],
+        "title": [{ "show": true, "fontColor": { "solid": { "color": "#191919" } }, "fontSize": 12, "fontFamily": "Segoe UI Semibold" }],
+        "categoryAxis": [{ "showAxisTitle": false, "gridlineShow": false }],
+        "valueAxis": [{ "showAxisTitle": false, "gridlineShow": true, "gridlineColor": { "solid": { "color": "#e7e7e7" } }, "gridlineStyle": "solid" }],
+        "legend": [{ "show": true, "position": "Top", "labelColor": { "solid": { "color": "#666666" } } }]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#f9f9f9" } }, "transparency": 0 }],
+        "outspace": [{ "color": { "solid": { "color": "#f9f9f9" } }, "transparency": 0 }]
+      }
+    },
+    "lineChart": {
+      "*": {
+        "lineStyles": [{ "strokeWidth": 2 }]
+      }
+    },
+    "textbox": {
+      "*": {
+        "background": [{ "show": false }],
+        "border": [{ "show": false }]
+      }
+    },
+    "actionButton": {
+      "*": {
+        "background": [{ "show": false }],
+        "border": [{ "show": false }]
+      }
+    }
+  }
+}

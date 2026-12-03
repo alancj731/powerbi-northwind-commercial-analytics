@@ -1,0 +1,92 @@
+// =====================================================================================
+// 02 - CALCULATED TABLES (Modeling > New table)
+// Paste "Table Name = expression". All of these are DISCONNECTED helper tables:
+// no relationships - measures read the user's selection from them.
+//
+// SECURITY NOTE: calculated tables are computed at refresh time and are NOT filtered by
+// row-level security. Only build them from non-sensitive data (product names, numbers).
+// =====================================================================================
+
+
+// Axis for the "Top N + Others" chart: every product name plus one extra "Others" row.
+Product Ranking Axis =
+UNION (
+    SELECTCOLUMNS ( 'Product', "Product Name", 'Product'[Product Name], "Category", 'Product'[Category] ),
+    ROW ( "Product Name", "Others", "Category", "Others" )
+)
+
+
+// Second copy of the products for market-basket analysis ("bought together with ...").
+Basket Product =
+SELECTCOLUMNS (
+    'Product',
+    "Basket Product ID", 'Product'[Product ID],
+    "Basket Product", 'Product'[Product Name],
+    "Basket Category", 'Product'[Category]
+)
+
+
+// Columns of the cohort-retention matrix: months since the customer's first order.
+Cohort Offset =
+SELECTCOLUMNS ( GENERATESERIES ( 0, 23, 1 ), "Months Since First Order", [Value] )
+
+
+// Steps of the price-volume-mix waterfall.
+PVM Step =
+DATATABLE (
+    "Step", STRING,
+    "Step Order", INTEGER,
+    {
+        { "Prior Year Sales", 1 },
+        { "Volume", 2 },
+        { "Price", 3 },
+        { "New Products", 4 }
+    }
+)
+
+
+// Lines of the P&L statement / waterfall on the Profitability page.
+P&L Line =
+DATATABLE (
+    "Line", STRING,
+    "Line Order", INTEGER,
+    "Line Type", STRING,
+    {
+        { "Gross Sales", 1, "Value" },
+        { "Discounts", 2, "Value" },
+        { "Net Sales", 3, "Subtotal" },
+        { "COGS", 4, "Value" },
+        { "Gross Margin", 5, "Subtotal" },
+        { "Freight", 6, "Value" },
+        { "Contribution Margin", 7, "Subtotal" }
+    }
+)
+
+
+// Buckets for the "days to ship" distribution (dynamic segmentation pattern).
+Ship Days Bucket =
+DATATABLE (
+    "Bucket", STRING,
+    "Min Days", INTEGER,
+    "Max Days", INTEGER,
+    "Bucket Order", INTEGER,
+    {
+        { "0-3 days", 0, 3, 1 },
+        { "4-7 days", 4, 7, 2 },
+        { "8-14 days", 8, 14, 3 },
+        { "15-21 days", 15, 21, 4 },
+        { "22+ days", 22, 999, 5 }
+    }
+)
+
+
+// -------------------------------------------------------------------------------------
+// Created through the UI instead of typed (the UI also creates the slicer + measure):
+//
+//   Top N         Modeling > New parameter > Numeric range
+//                 Name "Top N", min 3, max 20, increment 1, default 10, "Add slicer" ON.
+//                 Power BI generates:   Top N = GENERATESERIES ( 3, 20, 1 )
+//                                       Top N Value = SELECTEDVALUE ( 'Top N'[Top N], 10 )
+//
+//   Field parameters - see 13_field_parameters.dax
+// -------------------------------------------------------------------------------------

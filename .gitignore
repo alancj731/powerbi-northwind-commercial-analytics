@@ -1,0 +1,23 @@
+# --- Power BI Project (PBIP): local-only files ---------------------------------------
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+**/.pbi/*.abf
+
+# Binary exports: the PBIP folder is the source of truth. Remove a line if you want to
+# publish a .pbix/.pbit download in a GitHub release instead.
+*.pbix
+*.pbit
+
+# --- Real security mappings (keep only the *.template.csv in git) ---------------------
+data/security_user_map.csv
+
+# --- Python / tooling -----------------------------------------------------------------
+__pycache__/
+*.pyc
+.venv/
+.vscode/settings.json
+
+# --- OS -------------------------------------------------------------------------------
+Thumbs.db
+desktop.ini
+.DS_Store

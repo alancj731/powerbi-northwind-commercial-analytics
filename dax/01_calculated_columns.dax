@@ -1,0 +1,51 @@
+// =====================================================================================
+// 01 - CALCULATED COLUMNS
+// Add each one with: Data view / Table view > select the table > Table tools > New column
+// Paste everything after the "Table:" comment line, i.e. "Column Name = expression".
+//
+// Rule of thumb used in this model: static attributes are built in Power Query.
+// The ONLY calculated columns are the parent-child hierarchy helpers, because PATH()
+// functions exist only in DAX.
+// =====================================================================================
+
+
+// ---- Table: Employee -----------------------------------------------------------------
+// PATH walks the self-referencing Employee -> Reports To relationship:
+// Anne Dodsworth (9) reports to Steven Buchanan (5), who reports to Andrew Fuller (2) -> "2|5|9"
+Manager Path = PATH ( Employee[Employee ID], Employee[Reports To ID] )
+
+
+// ---- Table: Employee -----------------------------------------------------------------
+Hierarchy Depth = PATHLENGTH ( Employee[Manager Path] )
+
+
+// ---- Table: Employee -----------------------------------------------------------------
+// Level columns flatten the ragged hierarchy for a matrix. Missing levels repeat the
+// parent name; the [Sales (Org Hierarchy)] measure hides those repeated rows.
+Level 1 =
+LOOKUPVALUE (
+    Employee[Employee Name],
+    Employee[Employee ID], PATHITEM ( Employee[Manager Path], 1, INTEGER )
+)
+
+
+// ---- Table: Employee -----------------------------------------------------------------
+Level 2 =
+VAR _LevelId = PATHITEM ( Employee[Manager Path], 2, INTEGER )
+RETURN
+    IF (
+        ISBLANK ( _LevelId ),
+        Employee[Level 1],
+        LOOKUPVALUE ( Employee[Employee Name], Employee[Employee ID], _LevelId )
+    )
+
+
+// ---- Table: Employee -----------------------------------------------------------------
+Level 3 =
+VAR _LevelId = PATHITEM ( Employee[Manager Path], 3, INTEGER )
+RETURN
+    IF (
+        ISBLANK ( _LevelId ),
+        Employee[Level 2],
+        LOOKUPVALUE ( Employee[Employee Name], Employee[Employee ID], _LevelId )
+    )

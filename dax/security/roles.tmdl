@@ -1,0 +1,88 @@
+createOrReplace
+
+	role Executive
+		modelPermission: read
+
+	role 'Sales Team'
+		modelPermission: read
+
+		tablePermission Employee = PATHCONTAINS ( Employee[Manager Path], COALESCE ( LOOKUPVALUE ( 'Security User'[Employee ID], 'Security User'[User Principal Name], USERPRINCIPALNAME () ), -1 ) )
+
+			columnPermission 'Birth Date'
+				metadataPermission: none
+
+			columnPermission 'Home Phone'
+				metadataPermission: none
+
+			columnPermission Address
+				metadataPermission: none
+
+		tablePermission 'Security User' = 'Security User'[User Principal Name] = USERPRINCIPALNAME ()
+
+		tablePermission 'Product Cost'
+			metadataPermission: none
+
+		tablePermission Sales
+
+			columnPermission 'Cost Amount'
+				metadataPermission: none
+
+	role 'Market Analyst - Europe'
+		modelPermission: read
+
+		tablePermission Customer = Customer[Market] = "Europe"
+
+		tablePermission Country = 'Country'[Market] = "Europe"
+
+		tablePermission Targets = FALSE ()
+
+		tablePermission 'Security User' = FALSE ()
+
+		tablePermission Employee
+
+			columnPermission 'Birth Date'
+				metadataPermission: none
+
+			columnPermission 'Home Phone'
+				metadataPermission: none
+
+			columnPermission Address
+				metadataPermission: none
+
+		tablePermission 'Product Cost'
+			metadataPermission: none
+
+		tablePermission Sales
+
+			columnPermission 'Cost Amount'
+				metadataPermission: none
+
+	role 'Market Analyst - Americas'
+		modelPermission: read
+
+		tablePermission Customer = Customer[Market] IN { "North America", "Latin America" }
+
+		tablePermission Country = 'Country'[Market] IN { "North America", "Latin America" }
+
+		tablePermission Targets = FALSE ()
+
+		tablePermission 'Security User' = FALSE ()
+
+		tablePermission Employee
+
+			columnPermission 'Birth Date'
+				metadataPermission: none
+
+			columnPermission 'Home Phone'
+				metadataPermission: none
+
+			columnPermission Address
+				metadataPermission: none
+
+		tablePermission 'Product Cost'
+			metadataPermission: none
+
+		tablePermission Sales
+
+			columnPermission 'Cost Amount'
+				metadataPermission: none

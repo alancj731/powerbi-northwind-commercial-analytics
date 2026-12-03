@@ -1,0 +1,122 @@
+// =====================================================================================
+// 07 - PRODUCTS: ranking, ABC/Pareto, Top N + Others, market-basket analysis
+// Requires: 'Top N' what-if parameter, 'Product Ranking Axis' and 'Basket Product' tables.
+// =====================================================================================
+
+DEFINE
+    MEASURE '_Measures'[Products Sold] =
+        DISTINCTCOUNT ( Sales[Product ID] )
+
+    MEASURE '_Measures'[Product Sales Rank] =
+        // RANK window function (DENSE ties) over the products visible in the visual's selection.
+        IF (
+            ISINSCOPE ( 'Product'[Product Name] ) && NOT ISBLANK ( [Sales Amount] ),
+            RANK (
+                DENSE,
+                ALLSELECTED ( 'Product'[Product Name] ),
+                ORDERBY ( [Sales Amount], DESC )
+            )
+        )
+
+    MEASURE '_Measures'[Product Cumulative Share %] =
+        VAR _CurrentSales = [Sales Amount]
+        VAR _AllProducts =
+            ADDCOLUMNS ( ALLSELECTED ( 'Product'[Product Name] ), "@Sales", [Sales Amount] )
+        VAR _Cumulative = SUMX ( FILTER ( _AllProducts, [@Sales] >= _CurrentSales ), [@Sales] )
+        VAR _Total = SUMX ( _AllProducts, [@Sales] )
+        RETURN
+            IF ( NOT ISBLANK ( _CurrentSales ), DIVIDE ( _Cumulative, _Total ) )
+
+    MEASURE '_Measures'[ABC Class] =
+        // Dynamic ABC classification: recalculates for any filter (year, market, ...).
+        VAR _Share = [Product Cumulative Share %]
+        RETURN
+            SWITCH (
+                TRUE (),
+                ISBLANK ( _Share ), BLANK (),
+                _Share <= 0.80, "A",
+                _Share <= 0.95, "B",
+                "C"
+            )
+
+    // ---------------------------------------------------------------- Top N + Others
+    // Visual axis = 'Product Ranking Axis'[Product Name] (disconnected), value = this measure.
+    MEASURE '_Measures'[Sales (Top N + Others)] =
+        VAR _N = [Top N Value]
+        VAR _AxisProduct = SELECTEDVALUE ( 'Product Ranking Axis'[Product Name] )
+        VAR _ProductSales =
+            FILTER (
+                ADDCOLUMNS ( ALLSELECTED ( 'Product'[Product Name] ), "@Sales", [Sales Amount] ),
+                NOT ISBLANK ( [@Sales] )
+            )
+        VAR _TopProducts = TOPN ( _N, _ProductSales, [@Sales], DESC )
+        RETURN
+            SWITCH (
+                TRUE (),
+                ISBLANK ( _AxisProduct ), [Sales Amount],
+                _AxisProduct = "Others", SUMX ( EXCEPT ( _ProductSales, _TopProducts ), [@Sales] ),
+                _AxisProduct IN SELECTCOLUMNS ( _TopProducts, "Product", 'Product'[Product Name] ),
+                    CALCULATE ( [Sales Amount], 'Product'[Product Name] = _AxisProduct )
+            )
+
+    MEASURE '_Measures'[Top N Sort Key] =
+        // Put in Tooltips and sort the visual by it: products by sales, "Others" always last.
+        IF (
+            SELECTEDVALUE ( 'Product Ranking Axis'[Product Name] ) = "Others",
+            -1,
+            [Sales (Top N + Others)]
+        )
+
+    // ---------------------------------------------------------------- market basket
+    // Pick ONE product with a slicer on 'Product'[Product Name]; a table by
+    // 'Basket Product'[Basket Product] then shows what is bought in the same orders.
+    MEASURE '_Measures'[Basket Orders (Selected Product)] =
+        [Orders]
+
+    MEASURE '_Measures'[Basket Orders (Other Product)] =
+        CALCULATE (
+            [Orders],
+            REMOVEFILTERS ( 'Product' ),
+            TREATAS ( VALUES ( 'Basket Product'[Basket Product ID] ), Sales[Product ID] )
+        )
+
+    MEASURE '_Measures'[Basket Orders (Both)] =
+        VAR _SameProduct =
+            SELECTEDVALUE ( 'Product'[Product ID] ) = SELECTEDVALUE ( 'Basket Product'[Basket Product ID] )
+        VAR _OrdersWithSelected = VALUES ( Sales[Order ID] )
+        VAR _OrdersWithOther =
+            CALCULATETABLE (
+                VALUES ( Sales[Order ID] ),
+                REMOVEFILTERS ( 'Product' ),
+                TREATAS ( VALUES ( 'Basket Product'[Basket Product ID] ), Sales[Product ID] )
+            )
+        RETURN
+            IF ( NOT _SameProduct, COUNTROWS ( INTERSECT ( _OrdersWithSelected, _OrdersWithOther ) ) )
+
+    MEASURE '_Measures'[Basket Total Orders] =
+        CALCULATE ( [Orders], REMOVEFILTERS ( 'Product' ) )
+
+    MEASURE '_Measures'[Basket Confidence %] =
+        // P(other product | selected product)
+        DIVIDE ( [Basket Orders (Both)], [Basket Orders (Selected Product)] )
+
+    MEASURE '_Measures'[Basket Lift] =
+        // > 1 : bought together more often than chance would predict
+        DIVIDE (
+            [Basket Orders (Both)] * [Basket Total Orders],
+            [Basket Orders (Selected Product)] * [Basket Orders (Other Product)]
+        )
+
+// Expected (USD, all years): #1 Côte de Blaye 141,396.73 ; #2 Thüringer Rostbratwurst 80,368.67
+EVALUATE
+TOPN (
+    10,
+    SUMMARIZECOLUMNS (
+        'Product'[Product Name],
+        "Sales", [Sales Amount],
+        "Cumulative %", [Product Cumulative Share %],
+        "ABC", [ABC Class]
+    ),
+    [Sales], DESC
+)
+ORDER BY [Sales] DESC

@@ -1,0 +1,96 @@
+// =====================================================================================
+// 06 - CUSTOMERS: new vs returning, cohort retention, concentration (Pareto)
+// RFM scores and segments are columns of the Customer table (built in Power Query).
+// =====================================================================================
+
+DEFINE
+    MEASURE '_Measures'[Active Customers] =
+        DISTINCTCOUNT ( Sales[Customer ID] )
+
+    MEASURE '_Measures'[Customer Count] =
+        // Customers in the dimension (incl. those who never ordered) - for RFM segment charts.
+        COUNTROWS ( 'Customer' )
+
+    MEASURE '_Measures'[New Customers] =
+        // Customers whose FIRST-EVER order falls inside the selected period.
+        VAR _PeriodStart = MIN ( 'Date'[Date] )
+        VAR _PeriodEnd = MAX ( 'Date'[Date] )
+        RETURN
+            CALCULATE (
+                [Active Customers],
+                KEEPFILTERS ( 'Customer'[First Order Date] >= _PeriodStart ),
+                KEEPFILTERS ( 'Customer'[First Order Date] <= _PeriodEnd )
+            )
+
+    MEASURE '_Measures'[Returning Customers] =
+        [Active Customers] - [New Customers]
+
+    MEASURE '_Measures'[New Customer Sales %] =
+        VAR _PeriodStart = MIN ( 'Date'[Date] )
+        VAR _PeriodEnd = MAX ( 'Date'[Date] )
+        VAR _NewCustomerSales =
+            CALCULATE (
+                [Sales Amount],
+                KEEPFILTERS ( 'Customer'[First Order Date] >= _PeriodStart ),
+                KEEPFILTERS ( 'Customer'[First Order Date] <= _PeriodEnd )
+            )
+        RETURN
+            DIVIDE ( _NewCustomerSales, [Sales Amount] )
+
+    MEASURE '_Measures'[Sales per Customer] =
+        DIVIDE ( [Sales Amount], [Active Customers] )
+
+    // ---------------------------------------------------------------- cohort retention
+    // Matrix: rows = Customer[Cohort Month], columns = 'Cohort Offset'[Months Since First Order]
+    MEASURE '_Measures'[Cohort Customers] =
+        CALCULATE ( COUNTROWS ( 'Customer' ), NOT ISBLANK ( 'Customer'[Cohort Month] ) )
+
+    MEASURE '_Measures'[Cohort Active Customers] =
+        VAR _Offset = SELECTEDVALUE ( 'Cohort Offset'[Months Since First Order] )
+        VAR _CohortMonth = SELECTEDVALUE ( 'Customer'[Cohort Month] )
+        VAR _PeriodStart = EDATE ( _CohortMonth, _Offset )
+        VAR _PeriodEnd = EOMONTH ( _PeriodStart, 0 )
+        VAR _LastSale = [Last Sale Date]
+        RETURN
+            IF (
+                NOT ISBLANK ( _CohortMonth ) && NOT ISBLANK ( _Offset ) && _PeriodStart <= _LastSale,
+                // DATESBETWEEN on the marked date table replaces ANY date filter (slicers included)
+                CALCULATE ( [Active Customers], DATESBETWEEN ( 'Date'[Date], _PeriodStart, _PeriodEnd ) ) + 0
+            )
+
+    MEASURE '_Measures'[Cohort Retention %] =
+        DIVIDE ( [Cohort Active Customers], [Cohort Customers] )
+
+    // ---------------------------------------------------------------- concentration
+    MEASURE '_Measures'[Customer Cumulative Share %] =
+        // Pareto curve: share of sales from this customer and every customer that sold more.
+        VAR _CurrentSales = [Sales Amount]
+        VAR _AllCustomers =
+            ADDCOLUMNS ( ALLSELECTED ( 'Customer'[Customer Name] ), "@Sales", [Sales Amount] )
+        VAR _Cumulative = SUMX ( FILTER ( _AllCustomers, [@Sales] >= _CurrentSales ), [@Sales] )
+        VAR _Total = SUMX ( _AllCustomers, [@Sales] )
+        RETURN
+            IF ( NOT ISBLANK ( _CurrentSales ), DIVIDE ( _Cumulative, _Total ) )
+
+    MEASURE '_Measures'[Top 20% Customers Sales Share] =
+        // Headline: "the top 20% of customers generate X% of sales".
+        VAR _Buyers =
+            FILTER (
+                ADDCOLUMNS ( ALLSELECTED ( 'Customer'[Customer ID] ), "@Sales", [Sales Amount] ),
+                [@Sales] > 0
+            )
+        VAR _TopCount = ROUNDUP ( COUNTROWS ( _Buyers ) * 0.2, 0 )
+        VAR _Top = TOPN ( _TopCount, _Buyers, [@Sales], DESC )
+        RETURN
+            DIVIDE ( SUMX ( _Top, [@Sales] ), SUMX ( _Buyers, [@Sales] ) )
+
+// Expected: active customers 2024/2025/2026 = 67 / 86 / 81 ; new customers = 67 / 21 / 1
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Date'[Year],
+    "Active", [Active Customers],
+    "New", [New Customers],
+    "Returning", [Returning Customers],
+    "Top 20% share", [Top 20% Customers Sales Share]
+)
+ORDER BY 'Date'[Year]

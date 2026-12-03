@@ -1,0 +1,79 @@
+// =====================================================================================
+// 09 - SALES TEAM: parent-child hierarchy, ranking, SVG visuals inside a table
+// =====================================================================================
+
+DEFINE
+    MEASURE '_Measures'[Sales (Org Hierarchy)] =
+        // Matrix rows: Employee[Level 1] > [Level 2] > [Level 3].
+        // Hides the "repeated" rows a ragged hierarchy creates (e.g. Andrew Fuller listed again
+        // under himself) by comparing how deep the matrix is browsing with how deep the row is.
+        VAR _BrowseDepth =
+            ISINSCOPE ( Employee[Level 1] ) + ISINSCOPE ( Employee[Level 2] ) + ISINSCOPE ( Employee[Level 3] )
+        VAR _RowDepth = MAX ( Employee[Hierarchy Depth] )
+        RETURN
+            IF ( _BrowseDepth <= _RowDepth, [Sales Amount] )
+
+    MEASURE '_Measures'[Employee Sales Rank] =
+        IF (
+            ISINSCOPE ( Employee[Employee Name] ),
+            RANK ( DENSE, ALLSELECTED ( Employee[Employee Name] ), ORDERBY ( [Sales Amount], DESC ) )
+        )
+
+    MEASURE '_Measures'[Employee Rank (RANKX)] =
+        // Same result with the classic RANKX - keep both to show you know the difference:
+        // RANK works on the visual's rows (window function), RANKX iterates any table.
+        IF (
+            ISINSCOPE ( Employee[Employee Name] ),
+            RANKX ( ALLSELECTED ( Employee[Employee Name] ), [Sales Amount], , DESC, DENSE )
+        )
+
+    MEASURE '_Measures'[Team Members Visible] =
+        // With dynamic RLS a manager sees their whole sub-tree, a rep only themself.
+        COUNTROWS ( Employee )
+
+    // ---------------------------------------------------------------- SVG measures
+    // Set Data category = Image URL (Measure tools) and put the measure in a table/matrix.
+    // '#' must be URL-encoded as %23 inside a data URI. FORMAT(..., "en-US") guarantees a
+    // decimal POINT in coordinates even on a VM with a comma-decimal locale.
+    MEASURE '_Measures'[Attainment Bullet SVG] =
+        VAR _Actual = [Sales Amount]
+        VAR _Target = [Target Amount]
+        VAR _Width = 160
+        VAR _Scale = MAX ( _Actual, _Target ) * 1.15
+        VAR _ActualWidth = DIVIDE ( _Actual, _Scale ) * _Width
+        VAR _TargetX = DIVIDE ( _Target, _Scale ) * _Width
+        VAR _BarColor = IF ( _Actual >= _Target, "%23008a17", "%23257de0" )
+        RETURN
+            IF (
+                _Target > 0,
+                "data:image/svg+xml;utf8,"
+                    & "<svg xmlns='http://www.w3.org/2000/svg' width='" & _Width & "' height='24' viewBox='0 0 " & _Width & " 24'>"
+                    & "<rect x='0' y='4' width='" & _Width & "' height='16' rx='2' fill='%23efefef'/>"
+                    & "<rect x='0' y='8' width='" & FORMAT ( _ActualWidth, "0.0", "en-US" ) & "' height='8' rx='2' fill='" & _BarColor & "'/>"
+                    & "<rect x='" & FORMAT ( _TargetX - 1, "0.0", "en-US" ) & "' y='2' width='2' height='20' fill='%23191919'/>"
+                    & "</svg>"
+            )
+
+    MEASURE '_Measures'[Employee Avatar SVG] =
+        VAR _Initials = SELECTEDVALUE ( Employee[Initials] )
+        RETURN
+            IF (
+                NOT ISBLANK ( _Initials ),
+                "data:image/svg+xml;utf8,"
+                    & "<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'>"
+                    & "<circle cx='20' cy='20' r='20' fill='%23257de0'/>"
+                    & "<text x='20' y='26' font-family='Segoe UI, sans-serif' font-size='15' font-weight='600' fill='white' text-anchor='middle'>"
+                    & _Initials
+                    & "</text></svg>"
+            )
+
+// Expected (USD, all years): Margaret Peacock 232,890.85 (rank 1) ... Steven Buchanan 68,792.28 (rank 9)
+EVALUATE
+SUMMARIZECOLUMNS (
+    Employee[Employee Name],
+    "Sales", [Sales Amount],
+    "Rank", [Employee Rank (RANKX)],
+    "Target", [Target Amount],
+    "Attainment", [Target Attainment %]
+)
+ORDER BY [Sales] DESC

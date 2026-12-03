@@ -6,10 +6,14 @@ security. It's published to the Power BI service as a secured report, dashboard 
 
 > Build it yourself with **[GUIDE.md](GUIDE.md)**, which goes phase by phase with a checkpoint after every step.
 
-<!-- Replace with your screenshots after Phase 10 -->
+> 📸 *Screenshots will be added when the report is complete (see GUIDE.md, Phase 10).*
+
+<!-- Phase 10: save the PNGs to assets/screenshots/, delete the note above, and uncomment this table.
 | Executive Summary | Customers | Markets |
 |---|---|---|
 | ![Executive](assets/screenshots/02-executive.png) | ![Customers](assets/screenshots/04-customers.png) | ![Markets](assets/screenshots/06-markets.png) |
+-->
+
 
 ---
 

@@ -623,7 +623,8 @@ Workspace → **Create app**:
 
 ## Phase 10: Showcase it
 
-1. **Screenshots** of every page (1280 × 720) → `assets/screenshots/NN-page.png`. Update the image table at the top of `README.md`.
+1. **Screenshots** of every page (1280 × 720) → `assets/screenshots/NN-page.png` (at least `02-executive.png`,
+   `04-customers.png`, `06-markets.png`). In `README.md`, delete the 📸 note and uncomment the screenshot table below it.
 2. **GIF** (ScreenToGif): field-parameter switching, the currency switch, drillthrough, and the RLS *View as* comparison.
 3. **Export → PDF** of the report for people without a Power BI license.
 4. ⚠️ **Don't use *Publish to web***. It makes the report public and anonymous, and it would expose the content your

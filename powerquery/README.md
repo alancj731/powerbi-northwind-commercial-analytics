@@ -1,6 +1,6 @@
 # Power Query layer
 
-46 queries in 7 groups. Each `.pq` file holds **one query**. The header comment says the exact query
+45 queries in 7 groups. Each `.pq` file holds **one query**. The header comment says the exact query
 name, the group and whether to load it. File names use `_` where the query name has a space
 (`Security_User.pq` → query **Security User**).
 
@@ -34,7 +34,7 @@ flowchart LR
 | Functions | Reusable, documented, no knowledge of the model. |
 | Sources/Staging | One query per source entity. Select columns first (folding), rename to business names, set types. **Not loaded.** |
 | Dimensions/Facts | Business logic and merges. Only these are loaded. They *reference* staging queries and never call a source directly (this avoids `Formula.Firewall`). |
-| Data Quality | Checks that must return 0 rows or 0 orphans. **Not loaded.** |
+| Data Quality | Checks that must return 0 rows, plus a column profile to review. **Not loaded.** |
 
 ## Inventory (create in this order)
 
@@ -76,9 +76,8 @@ flowchart LR
 | 34 | Country Indicator | 05 Facts | **on** | stg_WorldBankIndicators, Country | 462 |
 | 35 | Product Cost | 05 Facts | **on** | stg_ProductCosts | 77 |
 | 36 | dq_UnmatchedCountries | 06 Data Quality | off | Country | **0** |
-| 37 | dq_OrphanKeys | 06 Data Quality | off | facts + dimensions | 7 checks, all **0** |
-| 38 | dq_CountryFuzzySuggestions | 06 Data Quality | off | stg_Customers, stg_WorldBankCountries | a few candidates |
-| 39 | dq_SalesProfile | 06 Data Quality | off | Sales | 21 (one per column) |
+| 37 | dq_CountryFuzzySuggestions | 06 Data Quality | off | stg_Customers, stg_WorldBankCountries | a few candidates |
+| 38 | dq_SalesProfile | 06 Data Quality | off | Sales | 21 (one per column) |
 
 ## Techniques index (for your portfolio write-up)
 
@@ -98,5 +97,5 @@ flowchart LR
 | Self-merge (employee → manager) | `Employee` |
 | `Table.AddRankColumn` quintiles for RFM | `Customer` |
 | Fuzzy matching as a discovery tool | `dq_CountryFuzzySuggestions` |
-| Anti-joins for referential integrity, `Table.Profile` | `dq_OrphanKeys`, `dq_SalesProfile` |
+| Column profiling with `Table.Profile` | `dq_SalesProfile` |
 | Formula-firewall-safe layering | staging vs. model queries |

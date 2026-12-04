@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "NorthwindCommercialAnalytics"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "55f37a3d-747e-4571-9427-104e3767aec1"
+  }
+}

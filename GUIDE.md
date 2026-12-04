@@ -230,9 +230,9 @@ Create the files in `04_dimensions/` and `05_facts/` (inventory order). Names wi
 
 ### 2.7 Data-quality queries (load OFF)
 
-Create the three queries from `06_quality/`.
+Create the two queries from `06_quality/`.
 
-✅ **Checkpoint:** `dq_UnmatchedCountries` = **0 rows**. `dq_SalesProfile` shows no nulls in `Net Amount`.
+✅ **Checkpoint:** `dq_UnmatchedCountries` = **0 rows**. Then select `Sales` → **View** → tick **Column quality** and set the status bar to *Column profiling based on entire data set*: `Net Amount` shows **0% Empty**.
 `dq_CountryFuzzySuggestions` lists, for example, *Venezuela → Venezuela, RB*. That's how you'd have discovered the mapping.
 
 ### 2.8 Document and load
@@ -241,7 +241,7 @@ Create the three queries from `06_quality/`.
 2. **Close & Apply**.
 
 ```powershell
-git add . ; git commit -m "Phase 2: Power Query layer (45 queries)"
+git add . ; git commit -m "Phase 2: Power Query layer (44 queries)"
 ```
 
 💡 In the PBIP folder, open `…SemanticModel/definition/tables/Sales.tmdl`. Your M code is stored as readable text inside the partition.
@@ -668,7 +668,7 @@ current values, which is why `RangeStart`/`RangeEnd` must cover the full range.
 | Topic | One-liner |
 |---|---|
 | Data acquisition | "Four public APIs, paginated with `List.Generate`, error-handled, and written so they refresh in the service without a gateway." |
-| Data quality | "Data-quality queries assert zero unmatched countries and profile the sales fact. Fuzzy matching was used to *find* mismatches, but the production join is deterministic." |
+| Data quality | "A data-quality query asserts zero unmatched countries. Fuzzy matching was used to *find* mismatches, but the production join is deterministic." |
 | Modelling | "A star schema with two facts at different grains. Targets use a `TREATAS` virtual relationship and blank themselves below target grain instead of showing misleading numbers." |
 | DAX | "One calculation group gives 99 measures × 11 time calculations, like-for-like against the last sale date. I also used window functions, cohort retention, market basket lift and a price-volume-mix bridge." |
 | Currency | "Every money measure converts at the daily rate of the transaction date, and dynamic format strings keep the values numeric." |

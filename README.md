@@ -57,7 +57,7 @@ flowchart LR
         FX["Frankfurter API<br/>ECB daily FX rates"]
         GH["GitHub raw CSV<br/>synthetic costs and targets"]
     end
-    subgraph PQ["Power Query (46 queries)"]
+    subgraph PQ["Power Query (44 queries)"]
         P["Parameters and functions"] --> S["Staging (not loaded)"] --> M["Dimensions and facts"]
         M --> DQ["Data-quality checks"]
     end
@@ -125,9 +125,9 @@ Details and design decisions: [docs/data-model.md](docs/data-model.md)
 * **Nested-table transformations:** per-order line numbering and freight allocation inside `Table.Group`.
 * **Per-group gap filling** of FX rates across weekends and holidays.
 * **Formula-firewall-safe layering** (staging vs. model queries), **query folding** to OData `$select`.
-* **Data-quality queries:** anti-join orphan checks, `Table.Profile`, fuzzy matching used to *discover* name mismatches.
+* **Data-quality queries:** a zero-row country-match check, and fuzzy matching used to *discover* name mismatches.
 
-All 46 queries, with a techniques index: [powerquery/README.md](powerquery/README.md)
+All 44 queries, with a techniques index: [powerquery/README.md](powerquery/README.md)
 
 ## DAX highlights
 
@@ -174,7 +174,7 @@ Test matrix with expected numbers per role: [docs/security-model.md](docs/securi
 ├── GUIDE.md                    ← step-by-step build guide (start here)
 ├── README.md
 ├── data/                       ← synthetic CSVs read by Power Query via GitHub raw URLs
-├── powerquery/                 ← 46 M queries, one file each, grouped by layer
+├── powerquery/                 ← 44 M queries, one file each, grouped by layer
 ├── dax/                        ← calculated columns/tables, 99 measures, calc group, field params
 │   ├── security/roles.tmdl     ← RLS + OLS as a TMDL script
 │   └── udf/                    ← optional DAX user-defined function

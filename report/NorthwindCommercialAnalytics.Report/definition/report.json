@@ -65,6 +65,11 @@
       "type": "RegisteredResources",
       "items": [
         {
+          "name": "filter7021956599858492.svg",
+          "path": "filter7021956599858492.svg",
+          "type": "Image"
+        },
+        {
           "name": "Northwind_Portfolio21745192947129044.json",
           "path": "Northwind_Portfolio21745192947129044.json",
           "type": "CustomTheme"

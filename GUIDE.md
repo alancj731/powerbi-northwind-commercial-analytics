@@ -322,12 +322,43 @@ measures, so every derived measure (margin, AOV, YoY) converts automatically.
 
 ### 4.2 Calculation group: 📄 `04_calculation_group_time_intelligence.dax`
 
-1. **Model view → Calculation group**. Rename the table to `Time Intelligence` and the column to `Period`. Set precedence 10.
-2. Add the 11 items in file order (Current, MTD, QTD, YTD, FYTD, PY, PY YTD, YoY Change, YoY %, Rolling 3M, Rolling 12M).
-3. On **YoY %**: turn on *Dynamic format string* → `"+0.0%;-0.0%;0.0%"`.
-4. Select from `DEFINE` to the end of the file → Run → **Update model with changes** (adds Sales PY / YoY / YTD).
+1. **Create the group.** Model view → Data pane → **Model** tab → **⋯** on *Calculation groups (0)* → **New calculation
+   group** (or Home → **Calculation group**). Answer **Yes** to *Discourage implicit measures*.
+   Power BI adds a table `Calculation group` with a column `Name` and one item `Calculation item`.
+2. **Rename** (Data pane → Model → *Calculation groups* → click the object → **Properties** pane → *Name*):
+
+   | Object (icon in the tree) | Default | Rename to |
+   |---|---|---|
+   | Column (first child of the group) | `Name` | `Period` |
+   | Table (the group itself) | `Calculation group` | `Time Intelligence` |
+
+   Rename the column first. Then select the table and set **Precedence** `10` (Properties pane). The names must match
+   exactly: the measures in step 6 filter `'Time Intelligence'[Period]`.
+3. **First item:** click *Calculation item* and replace its formula in the formula bar with `Current = SELECTEDMEASURE ()`.
+4. **Other 10 items:** **⋯** on *Calculation items* → **New calculation item**. In the formula bar type the item name,
+   `=`, then paste that item's expression from the file, e.g.
+
+   ```dax
+   MTD =
+   VAR _LastSale = CALCULATE ( MAX ( Sales[Order Date] ), REMOVEFILTERS () )
+   RETURN
+       IF ( MIN ( 'Date'[Date] ) <= _LastSale, CALCULATE ( SELECTEDMEASURE (), DATESMTD ( 'Date'[Date] ) ) )
+   ```
+
+   Order (= sort order in visuals; drag in the tree to fix): Current, MTD, QTD, YTD, FYTD, PY, PY YTD, YoY Change,
+   YoY %, Rolling 3M, Rolling 12M. Item names are referenced by the measures too (`"PY"`, `"YoY %"` …): type them exactly.
+5. **YoY %:** select the item → Properties → turn on **Dynamic format string** → `"+0.0%;-0.0%;0.0%"`.
+6. **Measures:** DAX query view → paste **only** from `DEFINE` to the end of the file (the items above it are not a
+   query: pasting them gives *"The syntax for 'VAR' is incorrect"*) → Run → **Update model with changes** (adds
+   Sales PY / YoY / YTD).
+
+⚠️ *Cannot find table 'Time Intelligence'* in step 6 → the group doesn't exist or is misnamed. Check the Model tab: it must
+read **Time Intelligence → Period → Calculation items (11)**.
 
 ⚠️ Creating the calculation group switches on *Discourage implicit measures*. From now on, drag measures, not columns.
+
+💡 **Precedence** sets the order when one visual uses several calculation groups (higher = applied first). With one group
+it has no effect; 10 leaves room above and below for groups added later.
 
 ✅ 2025: Sales 617,085.20, Sales PY 208,083.97. For 2026, `Sales PY` covers only 1 Jan – 6 May 2025 (like-for-like).
 
@@ -347,10 +378,13 @@ Run each file and update the model:
 
 ### 4.4 Field parameters: 📄 `12_field_parameters.dax`
 
-**Modeling → New parameter → Fields**. Create *Metric Selector* (5 measures) and *Dimension Selector* (5 columns) in the
+**Report view → Modeling → New parameter → Fields** (the button is only on the Report view ribbon). Create *Metric Selector* (5 measures) and *Dimension Selector* (5 columns) in the
 listed order, with *Add slicer* ticked. Compare the generated DAX with the file.
 
 ### 4.5 UI and security helpers: 📄 `13_measures_ui_and_security.dax`
+
+**DAX query view** → new tab → paste the whole file → **Run** → **Update model with changes** (12 measures). Needs 4.2–4.4
+first: it uses `[Sales YoY %]`, measures from 05/06/10 and the `Metric Selector` table.
 
 ✅ `[Executive Narrative]` returns a sentence starting *"Sales reached $1,265,793…"*.
 

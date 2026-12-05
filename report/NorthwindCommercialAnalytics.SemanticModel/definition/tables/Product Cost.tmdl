@@ -1,0 +1,63 @@
+table 'Product Cost'
+	isHidden
+	lineageTag: 8f9016c0-d4ba-4d3b-a3ea-4f9cd2158a98
+
+	column 'Product ID'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d8e11103-a1e1-4b9a-8129-09f25415cd2c
+		summarizeBy: none
+		sourceColumn: Product ID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Standard Unit Cost'
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: bca41bb1-121b-4c9b-a130-35e5952d3348
+		summarizeBy: sum
+		sourceColumn: Standard Unit Cost
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column 'Cost Ratio of List Price'
+		dataType: double
+		isHidden
+		lineageTag: fb71ffd6-0e32-45f0-8ac9-b93f38844fe8
+		summarizeBy: sum
+		sourceColumn: Cost Ratio of List Price
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Product Cost' = m
+		mode: import
+		queryGroup: '05 Facts'
+		source =
+				// Query name : Product Cost           Group: 05 Facts               Load: ON
+				// Standard unit cost per product. The WHOLE TABLE is hidden from non-executive roles with
+				// table-level Object-Level Security (Phase 7). Relationship: Product Cost (1) - (1) Product.
+				// It is a LEAF table (nothing else relates through it), so securing it never breaks a
+				// relationship chain - OLS refuses to secure a table that sits in the middle of one.
+				let
+				    Source = stg_ProductCosts
+				in
+				    Source
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,51 @@
+table 'Dimension Selector'
+	lineageTag: 9bdb01ed-cb57-4ee4-a695-aab9c03d0d14
+
+	column 'Dimension Selector'
+		lineageTag: 0ad29781-9a4b-4d78-9d27-342ec53cc9aa
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Dimension Selector Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Dimension Selector Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Dimension Selector Fields'
+		isHidden
+		lineageTag: b6b4a93c-dcd5-40ec-8dc6-b34cceedfc80
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Dimension Selector Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Dimension Selector Order'
+		isHidden
+		formatString: 0
+		lineageTag: 98cf0db5-4968-4c5c-9432-748bafa14f4d
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Dimension Selector' = calculated
+		mode: import
+		source =
+				{
+				    ("Category", NAMEOF('Product'[Category]), 0),
+				    ("Market", NAMEOF('Country'[Market]), 1),
+				    ("Country", NAMEOF('Country'[Country]), 2),
+				    ("Sales Rep", NAMEOF('Employee'[Employee Name]), 3),
+				    ("Shipper", NAMEOF('Shipper'[Shipper]), 4)
+				}
+
+	annotation PBI_Id = a09194059753435fb041e2cb20762058
+

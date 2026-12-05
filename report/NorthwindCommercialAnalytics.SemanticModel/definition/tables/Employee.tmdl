@@ -1,0 +1,217 @@
+table Employee
+	lineageTag: f73a3d9d-7d6a-46f9-b44e-797b4cc8820c
+
+	column 'Employee ID'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ff268576-12b0-4393-b136-8085a5624250
+		summarizeBy: none
+		sourceColumn: Employee ID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'First Name'
+		dataType: string
+		lineageTag: c7a8bd92-51c4-4a82-88dd-8988c88f90eb
+		summarizeBy: none
+		sourceColumn: First Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Last Name'
+		dataType: string
+		lineageTag: ef830db2-f5e8-443a-93a5-93f8ae5e534c
+		summarizeBy: none
+		sourceColumn: Last Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Title
+		dataType: string
+		lineageTag: 041a1ad4-3f28-44cd-8b43-ce7e2167da15
+		summarizeBy: none
+		sourceColumn: Title
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Birth Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c2f9a3b7-68f5-478f-b3c1-86fcd5d9e186
+		summarizeBy: none
+		sourceColumn: Birth Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Hire Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f826295f-84f6-4d3e-8313-e5b56507f162
+		summarizeBy: none
+		sourceColumn: Hire Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Address
+		dataType: string
+		lineageTag: c6d2d164-1858-451c-ae21-ad5e41ca0fc4
+		summarizeBy: none
+		sourceColumn: Address
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: 31189eed-4b64-48a7-89fe-53338c177442
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: a546b9c9-42ef-42c6-bf71-2cd048020c8f
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Home Phone'
+		dataType: string
+		lineageTag: 68446816-6cc6-4692-afca-4c6927886a33
+		summarizeBy: none
+		sourceColumn: Home Phone
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Reports To ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 1d56a1c3-701c-4f43-9721-7429b7102df6
+		summarizeBy: count
+		sourceColumn: Reports To ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Employee Name'
+		dataType: string
+		lineageTag: 174c68f9-249c-4dec-9273-13e7b05638ba
+		summarizeBy: none
+		sourceColumn: Employee Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Initials
+		dataType: string
+		lineageTag: 6f7413d6-323c-4c7d-944a-5f6087d0852c
+		summarizeBy: none
+		sourceColumn: Initials
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Manager Name'
+		dataType: string
+		lineageTag: 107ad8db-dd04-4841-91a7-2a226d468ea3
+		summarizeBy: none
+		sourceColumn: Manager Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Manager Path' = PATH ( Employee[Employee ID], Employee[Reports To ID] )
+		lineageTag: 35c8b630-2834-429b-8b5a-b1dc9f77e350
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Hierarchy Depth' = PATHLENGTH ( Employee[Manager Path] )
+		formatString: 0
+		lineageTag: 7f61b78b-da02-473c-b9b1-e7c9b7f86ba4
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Level 1' =
+			
+			LOOKUPVALUE (
+			    Employee[Employee Name],
+			    Employee[Employee ID], PATHITEM ( Employee[Manager Path], 1, INTEGER )
+			)
+		lineageTag: 8f0ce7ae-45a4-464a-a750-24886d4479be
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Level 2' =
+			
+			VAR _LevelId = PATHITEM ( Employee[Manager Path], 2, INTEGER )
+			RETURN
+			    IF (
+			        ISBLANK ( _LevelId ),
+			        Employee[Level 1],
+			        LOOKUPVALUE ( Employee[Employee Name], Employee[Employee ID], _LevelId )
+			    )
+		lineageTag: 4193b3e5-0cc9-4f2f-a1e5-d40e64fd2633
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Level 3' =
+			
+			VAR _LevelId = PATHITEM ( Employee[Manager Path], 3, INTEGER )
+			RETURN
+			    IF (
+			        ISBLANK ( _LevelId ),
+			        Employee[Level 2],
+			        LOOKUPVALUE ( Employee[Employee Name], Employee[Employee ID], _LevelId )
+			    )
+		lineageTag: d87ce6af-39ac-475a-ab56-4b8f2befa631
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy Org
+		lineageTag: 17d568b5-616c-4140-9f0f-092330d9c9f1
+
+		level 'Level 1'
+			lineageTag: a94d0ff5-5bae-416c-b6ee-ad5376162c03
+			column: 'Level 1'
+
+		level 'Level 2'
+			lineageTag: 9b34fc13-87af-4708-91fb-7afd9f145272
+			column: 'Level 2'
+
+		level 'Level 3'
+			lineageTag: ce14f55e-76a3-42c8-a4ba-0ad30f631469
+			column: 'Level 3'
+
+	partition Employee = m
+		mode: import
+		queryGroup: '04 Dimensions'
+		source =
+				// Query name : Employee               Group: 04 Dimensions          Load: ON
+				// Includes a SELF-MERGE (the table joined to itself) to resolve the manager's name.
+				// The parent-child hierarchy (PATH) is added later as DAX calculated columns.
+				// Birth Date / Home Phone / Address are PII -> hidden with Object-Level Security (Phase 7).
+				let
+				    WithName = Table.AddColumn(stg_Employees, "Employee Name", each [First Name] & " " & [Last Name], type text),
+				    WithInitials = Table.AddColumn(WithName, "Initials", each Text.Start([First Name], 1) & Text.Start([Last Name], 1), type text),
+				    Managers = Table.SelectColumns(WithInitials, {"Employee ID", "Employee Name"}),
+				    SelfJoined = Table.NestedJoin(WithInitials, {"Reports To ID"}, Managers, {"Employee ID"}, "Mgr", JoinKind.LeftOuter),
+				    ExpandedManager = Table.ExpandTableColumn(SelfJoined, "Mgr", {"Employee Name"}, {"Manager Name"}),
+				    TopOfHierarchy = Table.ReplaceValue(ExpandedManager, null, "(none)", Replacer.ReplaceValue, {"Manager Name"}),
+				    Typed = Table.TransformColumnTypes(TopOfHierarchy, {{"Manager Name", type text}})
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

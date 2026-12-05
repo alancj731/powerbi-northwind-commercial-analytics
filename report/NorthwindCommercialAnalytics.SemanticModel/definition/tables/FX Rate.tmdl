@@ -1,0 +1,99 @@
+table 'FX Rate'
+	isHidden
+	lineageTag: 0a875e6a-d6c2-463c-b101-db641bcbde35
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 07dbe505-2642-4399-88d2-7f3c88636147
+		summarizeBy: none
+		sourceColumn: Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Currency Code'
+		dataType: string
+		isHidden
+		lineageTag: 453b31cd-786c-463d-8973-2baeaf43155a
+		summarizeBy: none
+		sourceColumn: Currency Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Rate
+		dataType: double
+		isHidden
+		lineageTag: fffc78fc-a41e-4d9d-b58e-7d58ac6f4e7f
+		summarizeBy: sum
+		sourceColumn: Rate
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'FX Rate' = m
+		mode: import
+		queryGroup: '05 Facts'
+		source =
+				// Query name : FX Rate                Group: 05 Facts               Load: ON
+				// Grain: Date x Currency, for EVERY calendar day (the API only publishes business days).
+				//
+				// Techniques shown:
+				//   * cross join of a calendar with a currency list (Table.ExpandListColumn)
+				//   * gap filling with FillDown/FillUp done PER CURRENCY inside Table.Group - a plain
+				//     FillDown on the whole table would leak the last EUR rate into the first GBP rows.
+				//   * synthetic USD rows (rate 1) so DAX never needs an "if USD" special case for lookups.
+				let
+				    Symbols = List.Transform(Text.Split(pReportingCurrencies, ","), Text.Trim),
+				    Raw = stg_FxRates,
+				    ModelStart = cfg_ModelDates[CalendarStart],
+				    ModelEnd = cfg_ModelDates[CalendarEnd],
+				
+				    // Frankfurter snaps the start back to the previous business day (e.g. 2023-12-29),
+				    // so starting the grid at the first API date guarantees a rate to fill forward from.
+				    GridStart = List.Min(Raw[Date]),
+				    GridDates = List.Dates(GridStart, Duration.Days(ModelEnd - GridStart) + 1, #duration(1, 0, 0, 0)),
+				    Calendar = #table(type table [Date = date], List.Transform(GridDates, each {_})),
+				    Grid = Table.ExpandListColumn(Table.AddColumn(Calendar, "Currency Code", each Symbols), "Currency Code"),
+				
+				    Joined = Table.NestedJoin(Grid, {"Date", "Currency Code"}, Raw, {"Date", "Currency Code"}, "Fx", JoinKind.LeftOuter),
+				    WithRate = Table.ExpandTableColumn(Joined, "Fx", {"Rate"}),
+				
+				    FilledPerCurrency = Table.Group(
+				        WithRate,
+				        {"Currency Code"},
+				        {
+				            {
+				                "Rows",
+				                each Table.FillUp(Table.FillDown(Table.Sort(_, {{"Date", Order.Ascending}}), {"Rate"}), {"Rate"}),
+				                type table [Date = date, #"Currency Code" = text, Rate = nullable number]
+				            }
+				        }
+				    ),
+				    Filled = Table.Combine(FilledPerCurrency[Rows]),
+				
+				    UsdRows = #table(
+				        type table [Date = date, #"Currency Code" = text, Rate = number],
+				        List.Transform(GridDates, each {_, "USD", 1})
+				    ),
+				    AllRates = Table.Combine({Filled, UsdRows}),
+				    InModelRange = Table.SelectRows(AllRates, each [Date] >= ModelStart and [Date] <= ModelEnd),
+				    Typed = Table.TransformColumnTypes(InModelRange, {{"Date", type date}, {"Currency Code", type text}, {"Rate", type number}})
+				in
+				    Typed
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

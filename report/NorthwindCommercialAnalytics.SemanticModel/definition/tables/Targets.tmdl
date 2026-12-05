@@ -1,0 +1,66 @@
+table Targets
+	lineageTag: 5854c9f5-c91b-47ad-abdd-559bf579d7b2
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: aaffff18-deba-426c-abe8-3ea5276899d2
+		summarizeBy: none
+		sourceColumn: Month Start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Employee ID'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 83c318e8-5146-4746-8b4b-c21352c86f1e
+		summarizeBy: none
+		sourceColumn: Employee ID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Category ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 2e488f34-732b-4b9b-a290-58782e5dfcf9
+		summarizeBy: count
+		sourceColumn: Category ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Target Amount'
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: a23e551d-9b90-4136-8826-d6c9b57d4271
+		summarizeBy: sum
+		sourceColumn: Target Amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	partition Targets = m
+		mode: import
+		queryGroup: '05 Facts'
+		source =
+				// Query name : Targets                Group: 05 Facts               Load: ON
+				// Grain: Month x Employee x Category - COARSER than Sales (day x product).
+				// DAX handles the granularity mismatch (see dax/05_measures_targets.dax).
+				let
+				    Source = stg_SalesTargets,
+				    Typed = Table.TransformColumnTypes(
+				        Source,
+				        {{"Month Start", type date}, {"Employee ID", Int64.Type}, {"Category ID", Int64.Type}, {"Target Amount", Currency.Type}}
+				    )
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

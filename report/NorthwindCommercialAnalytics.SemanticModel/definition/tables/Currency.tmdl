@@ -1,0 +1,83 @@
+table Currency
+	lineageTag: 22f77368-e6ea-48d2-8800-e19a1da3e8ab
+
+	column 'Currency Code'
+		dataType: string
+		lineageTag: 074a4aed-1179-4d25-8ee0-0661c65fc7cc
+		summarizeBy: none
+		sourceColumn: Currency Code
+		sortByColumn: 'Sort Order'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Currency Name'
+		dataType: string
+		lineageTag: 2590bc2e-4591-414e-bd1a-24cef90b7715
+		summarizeBy: none
+		sourceColumn: Currency Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Symbol
+		dataType: string
+		lineageTag: 303a7dd7-d154-4fa8-b3c9-264021edc655
+		summarizeBy: none
+		sourceColumn: Symbol
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Format String'
+		dataType: string
+		lineageTag: 5db969cf-7b52-46ac-a23c-1173d39e9654
+		summarizeBy: none
+		sourceColumn: Format String
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sort Order'
+		dataType: int64
+		formatString: 0
+		lineageTag: 731fbb66-9ca2-4e1a-98bb-717d8e6f22f8
+		summarizeBy: sum
+		sourceColumn: Sort Order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Currency = m
+		mode: import
+		queryGroup: '04 Dimensions'
+		source =
+				// Query name : Currency               Group: 04 Dimensions          Load: ON
+				// Reporting currencies with their display format strings. The DAX measures use
+				// 'Currency'[Format String] as a DYNAMIC FORMAT STRING, so "€1,234" or "1,234 kr" is
+				// a real number in the visual (sortable, aggregatable) - not text produced by FORMAT().
+				// M string escaping: "" inside a string is one literal double quote.
+				let
+				    Source = #table(
+				        type table [
+				            #"Currency Code" = text,
+				            #"Currency Name" = text,
+				            Symbol = text,
+				            #"Format String" = text,
+				            #"Sort Order" = Int64.Type
+				        ],
+				        {
+				            {"USD", "US Dollar",         "$",   "$#,0",              1},
+				            {"EUR", "Euro",              "€",   "€#,0",              2},
+				            {"GBP", "British Pound",     "£",   "£#,0",              3},
+				            {"CAD", "Canadian Dollar",   "CA$", """CA$""#,0",        4},
+				            {"SEK", "Swedish Krona",     "kr",  "#,0"" kr""",        5},
+				            {"CHF", "Swiss Franc",       "CHF", """CHF ""#,0",       6},
+				            {"BRL", "Brazilian Real",    "R$",  """R$ ""#,0",        7},
+				            {"MXN", "Mexican Peso",      "MX$", """MX$""#,0",        8}
+				        }
+				    )
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

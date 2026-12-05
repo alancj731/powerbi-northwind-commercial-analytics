@@ -1,0 +1,103 @@
+table dq_UnmatchedCountries
+	lineageTag: 1284b56d-4dc9-4c3e-a48a-6231407191ac
+
+	column 'Country ISO3'
+		dataType: string
+		lineageTag: c04d1600-0c91-41fa-a5d2-cedb34c0448c
+		summarizeBy: none
+		sourceColumn: Country ISO3
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: 1e5a63d2-bbb7-421f-8d81-093365f4d942
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Country ISO2'
+		dataType: string
+		lineageTag: 482d17b1-b851-492c-99c3-740e1e83ec25
+		summarizeBy: none
+		sourceColumn: Country ISO2
+
+		annotation SummarizationSetBy = Automatic
+
+	column Market
+		dataType: string
+		lineageTag: 93dffb0b-e45f-4257-8d2c-144516ec246f
+		summarizeBy: none
+		sourceColumn: Market
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'World Bank Region'
+		dataType: string
+		lineageTag: 78b68af0-2e86-44cd-8b2f-9c49b51b2c2c
+		summarizeBy: none
+		sourceColumn: World Bank Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Income Level'
+		dataType: string
+		lineageTag: 1aaf268e-9736-4bbb-bba3-732ed27a8afb
+		summarizeBy: none
+		sourceColumn: Income Level
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Capital City'
+		dataType: string
+		lineageTag: a7cdb1c4-0b28-49b2-8f96-5a2530d46686
+		summarizeBy: none
+		sourceColumn: Capital City
+
+		annotation SummarizationSetBy = Automatic
+
+	column Latitude
+		dataType: double
+		lineageTag: 26395b1e-1b50-47e6-8665-e8fda33395b4
+		summarizeBy: sum
+		sourceColumn: Latitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Longitude
+		dataType: double
+		lineageTag: ebdf33b4-aee5-4a25-8f56-a20425162c6a
+		summarizeBy: sum
+		sourceColumn: Longitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Flag URL'
+		dataType: string
+		lineageTag: 11b8a227-43d2-4480-8b6a-16c22c20f708
+		summarizeBy: none
+		sourceColumn: Flag URL
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dq_UnmatchedCountries = m
+		mode: import
+		queryGroup: '06 Data Quality'
+		source =
+				// Query name : dq_UnmatchedCountries  Group: 06 Data Quality        Load: OFF
+				// MUST return 0 rows. Any row = a Northwind country that found no World Bank match
+				// (no ISO code -> no flag, no map position, no population/GDP).
+				let
+				    Source = Table.SelectRows(Country, each [Country ISO3] = null)
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

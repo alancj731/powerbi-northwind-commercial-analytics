@@ -1,0 +1,20 @@
+table 'Cohort Offset'
+	lineageTag: 7c48f7c6-ba54-49bd-84f6-853a3e3a5d34
+
+	column 'Months Since First Order'
+		formatString: 0
+		lineageTag: a349d787-a7a4-4c36-b76a-3ee85d120f6a
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Months Since First Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Cohort Offset' = calculated
+		mode: import
+		source =
+				
+				SELECTCOLUMNS ( GENERATESERIES ( 0, 23, 1 ), "Months Since First Order", [Value] )
+
+	annotation PBI_Id = 4789e70d8bca4ac48f16866925883dde
+

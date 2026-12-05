@@ -1,0 +1,164 @@
+table Country
+	lineageTag: 521ac19b-5ee3-4c2a-bcd2-10b0531a0b60
+
+	column 'Country ISO3'
+		dataType: string
+		isHidden
+		lineageTag: 53874193-62bb-4411-bd4a-82e4507acb2b
+		summarizeBy: none
+		sourceColumn: Country ISO3
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: c6187352-bb25-4079-9f09-57152b615d2c
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Country ISO2'
+		dataType: string
+		lineageTag: 77321714-0e7c-418d-b37e-3f073f5b858e
+		summarizeBy: none
+		sourceColumn: Country ISO2
+
+		annotation SummarizationSetBy = Automatic
+
+	column Market
+		dataType: string
+		lineageTag: 0aa61b98-d618-493e-a907-7e0f185e9e7b
+		summarizeBy: none
+		sourceColumn: Market
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'World Bank Region'
+		dataType: string
+		lineageTag: 7c8fe300-d55b-41a4-a658-8ccace5b4853
+		summarizeBy: none
+		sourceColumn: World Bank Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Income Level'
+		dataType: string
+		lineageTag: 5d1ae854-8644-4f86-96c2-a4be80277d47
+		summarizeBy: none
+		sourceColumn: Income Level
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Capital City'
+		dataType: string
+		lineageTag: 9220eb8e-305b-47a4-9d3e-30f1462a9936
+		summarizeBy: none
+		sourceColumn: Capital City
+
+		annotation SummarizationSetBy = Automatic
+
+	column Latitude
+		dataType: double
+		lineageTag: d25a2185-38fe-428f-b3b9-879b8b7ceaa4
+		dataCategory: Latitude
+		summarizeBy: sum
+		sourceColumn: Latitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Longitude
+		dataType: double
+		lineageTag: 587ef29b-ee91-4be5-bfee-a15bab9e4cf7
+		dataCategory: Longitude
+		summarizeBy: sum
+		sourceColumn: Longitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Flag URL'
+		dataType: string
+		lineageTag: a7a5d680-39d4-44e4-82e5-53df9ea1839e
+		dataCategory: ImageUrl
+		summarizeBy: none
+		sourceColumn: Flag URL
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy Geography
+		lineageTag: d6e53baa-54c7-40eb-99bd-7bc03dfc766d
+
+		level Market
+			lineageTag: ac90b15c-7c89-43e0-8cda-518f4383ce27
+			column: Market
+
+		level Country
+			lineageTag: afff7e0a-062b-4e56-9c71-328f39e2b943
+			column: Country
+
+	partition Country = m
+		mode: import
+		queryGroup: '04 Dimensions'
+		source =
+				// Query name : Country                Group: 04 Dimensions          Load: ON
+				// One row per Northwind customer country, enriched with World Bank metadata.
+				// Market = business grouping used by the static RLS roles.
+				let
+				    NorthwindCountries = Table.Distinct(Table.SelectColumns(stg_Customers, {"Country"})),
+				
+				    // Northwind and the World Bank spell three countries differently.
+				    // A lookup record keeps the mapping explicit and reviewable (see dq_CountryFuzzySuggestions
+				    // for how fuzzy matching helps you FIND such mismatches in the first place).
+				    NameFixes = [UK = "United Kingdom", USA = "United States", Venezuela = "Venezuela, RB"],
+				    WithMatchName = Table.AddColumn(
+				        NorthwindCountries,
+				        "Match Name",
+				        each Record.FieldOrDefault(NameFixes, [Country], [Country]),
+				        type text
+				    ),
+				    Merged = Table.NestedJoin(
+				        WithMatchName, {"Match Name"},
+				        stg_WorldBankCountries, {"Country Name (World Bank)"},
+				        "WB", JoinKind.LeftOuter
+				    ),
+				    Expanded = Table.ExpandTableColumn(
+				        Merged,
+				        "WB",
+				        {"Country ISO3", "Country ISO2", "World Bank Region", "Income Level", "Capital City", "Latitude", "Longitude"}
+				    ),
+				    WithMarket = Table.AddColumn(
+				        Expanded,
+				        "Market",
+				        each
+				            if [World Bank Region] = "Europe & Central Asia" then "Europe"
+				            else if [World Bank Region] = "North America" then "North America"
+				            else if [World Bank Region] = "Latin America & Caribbean" then "Latin America"
+				            else "Rest of World",
+				        type text
+				    ),
+				    // Flag image for tables/cards. Set the column's Data category to "Image URL" in the model.
+				    WithFlag = Table.AddColumn(
+				        WithMarket,
+				        "Flag URL",
+				        each if [Country ISO2] = null then null else "https://flagcdn.com/w80/" & Text.Lower([Country ISO2]) & ".png",
+				        type text
+				    ),
+				    Removed = Table.RemoveColumns(WithFlag, {"Match Name"}),
+				    Reordered = Table.ReorderColumns(
+				        Removed,
+				        {"Country ISO3", "Country", "Country ISO2", "Market", "World Bank Region", "Income Level", "Capital City", "Latitude", "Longitude", "Flag URL"}
+				    )
+				in
+				    Reordered
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

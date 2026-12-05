@@ -1,0 +1,309 @@
+table Customer
+	lineageTag: e48e28a1-f7d6-4e4e-a999-1d302a9edbb0
+
+	column 'Customer ID'
+		dataType: string
+		isHidden
+		lineageTag: 16bcc9d8-a25a-4a2c-85b2-8a9ea7a5b7ce
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer Name'
+		dataType: string
+		lineageTag: 16760b75-2fd0-4e18-997d-f20ff38baf0f
+		summarizeBy: none
+		sourceColumn: Customer Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Contact Name'
+		dataType: string
+		lineageTag: a5fc1021-261b-4d9b-b1ff-68eb09de1257
+		summarizeBy: none
+		sourceColumn: Contact Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Contact Title'
+		dataType: string
+		lineageTag: 0383d25e-9c26-4dea-be4a-087f80fed783
+		summarizeBy: none
+		sourceColumn: Contact Title
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: 5e9e1320-f33c-4f86-a0d0-cacb0d3efdfd
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column State/Region
+		dataType: string
+		lineageTag: a9557b6f-d906-4c5f-b89c-be399dbbe0f1
+		summarizeBy: none
+		sourceColumn: State/Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: b6c577ed-fecd-40a7-81ae-551c76164ba2
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Phone
+		dataType: string
+		lineageTag: 92f3964d-8b23-4032-a4e7-b05ff3722740
+		summarizeBy: none
+		sourceColumn: Phone
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Country ISO3'
+		dataType: string
+		isHidden
+		lineageTag: fc70ed12-7203-407d-b9ea-650939c93021
+		summarizeBy: none
+		sourceColumn: Country ISO3
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Market
+		dataType: string
+		isHidden
+		lineageTag: 09b19df3-bb8a-4643-a6b5-461392ffda52
+		summarizeBy: none
+		sourceColumn: Market
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'First Order Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 1e1ac847-f589-4270-aea5-1b1de09fe51b
+		summarizeBy: none
+		sourceColumn: First Order Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Last Order Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7296dbed-2b22-4df4-9061-e0c6dda6a803
+		summarizeBy: none
+		sourceColumn: Last Order Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Lifetime Orders'
+		dataType: int64
+		formatString: 0
+		lineageTag: 0788d3cb-d52a-4c3d-bcca-4b3adf8f794f
+		summarizeBy: none
+		sourceColumn: Lifetime Orders
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lifetime Sales (USD)'
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 91ae5b0e-7586-4afc-aeb5-2b0527ffffda
+		summarizeBy: none
+		sourceColumn: Lifetime Sales (USD)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column 'Recency Days'
+		dataType: int64
+		formatString: 0
+		lineageTag: 1ea66128-3d32-46d9-b451-76a43ce13c6b
+		summarizeBy: none
+		sourceColumn: Recency Days
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'R Score'
+		dataType: int64
+		formatString: 0
+		lineageTag: 7b56c66c-d576-4b21-8a39-15c2a2c3620c
+		summarizeBy: none
+		sourceColumn: R Score
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'F Score'
+		dataType: int64
+		formatString: 0
+		lineageTag: 286f2f7d-5364-4f95-97d7-e91dae292244
+		summarizeBy: none
+		sourceColumn: F Score
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'M Score'
+		dataType: int64
+		formatString: 0
+		lineageTag: 62903d16-4857-466e-96a2-90aa8bfabe31
+		summarizeBy: none
+		sourceColumn: M Score
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'RFM Segment'
+		dataType: string
+		lineageTag: a5b0a151-14da-4721-9fa3-669b37d311ad
+		summarizeBy: none
+		sourceColumn: RFM Segment
+		sortByColumn: 'RFM Segment Order'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'RFM Code'
+		dataType: string
+		lineageTag: a2dd375d-e61e-4eb2-b3ed-ed58df005764
+		summarizeBy: none
+		sourceColumn: RFM Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Cohort Month'
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: a1b7db28-1933-4fc9-998d-76cdad8d19c6
+		summarizeBy: none
+		sourceColumn: Cohort Month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	column 'RFM Segment Order'
+		dataType: int64
+		formatString: 0
+		lineageTag: bacf92aa-4f8c-48f6-8179-b7ec8b15459f
+		summarizeBy: none
+		sourceColumn: RFM Segment Order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Customer = m
+		mode: import
+		queryGroup: '04 Dimensions'
+		source =
+				// Query name : Customer               Group: 04 Dimensions          Load: ON
+				// Customer attributes + lifetime stats + RFM segmentation, all computed in Power Query
+				// ("push logic upstream": static attributes belong in the source/ETL, not in DAX columns).
+				let
+				    // ---------- 1. Country keys (and Market for RLS) -----------------------------------------
+				    WithCountry = Table.NestedJoin(stg_Customers, {"Country"}, Country, {"Country"}, "C", JoinKind.LeftOuter),
+				    ExpandedCountry = Table.ExpandTableColumn(WithCountry, "C", {"Country ISO3", "Market"}),
+				
+				    // ---------- 2. Lifetime stats per customer ------------------------------------------------
+				    Stats = Table.Group(
+				        stg_SalesLines,
+				        {"Customer ID"},
+				        {
+				            {"First Order Date", each List.Min([Order Date]), type date},
+				            {"Last Order Date", each List.Max([Order Date]), type date},
+				            {"Lifetime Orders", each List.Count(List.Distinct([Order ID])), Int64.Type},
+				            {"Lifetime Sales (USD)", each List.Sum([Net Amount]), Currency.Type}
+				        }
+				    ),
+				    AnalysisDate = List.Max(stg_SalesLines[Order Date]),   // RFM is "as of" the last order in the data
+				    WithRecency = Table.AddColumn(Stats, "Recency Days", each Duration.Days(AnalysisDate - [Last Order Date]), Int64.Type),
+				
+				    // ---------- 3. RFM quintile scores (1 = worst, 5 = best) ----------------------------------
+				    // Table.AddRankColumn ranks rows; rank / rowCount * 5, rounded up, gives a 1..5 quintile.
+				    AddQuintile = (source as table, valueColumn as text, scoreColumn as text, higherIsBetter as logical) as table =>
+				        let
+				            RowCount = Table.RowCount(source),
+				            Ranked = Table.AddRankColumn(
+				                source,
+				                "__Rank",
+				                {valueColumn, if higherIsBetter then Order.Ascending else Order.Descending},
+				                [RankKind = RankKind.Competition]
+				            ),
+				            Scored = Table.AddColumn(Ranked, scoreColumn, each Number.RoundUp([__Rank] / RowCount * 5), Int64.Type)
+				        in
+				            Table.RemoveColumns(Scored, {"__Rank"}),
+				    WithR = AddQuintile(WithRecency, "Recency Days", "R Score", false),
+				    WithF = AddQuintile(WithR, "Lifetime Orders", "F Score", true),
+				    WithM = AddQuintile(WithF, "Lifetime Sales (USD)", "M Score", true),
+				    WithSegment = Table.AddColumn(
+				        WithM,
+				        "RFM Segment",
+				        each
+				            if [R Score] >= 4 and [F Score] >= 4 and [M Score] >= 4 then "Champions"
+				            else if [R Score] >= 3 and [F Score] >= 3 then "Loyal"
+				            else if [R Score] >= 4 then "New & Promising"
+				            else if [R Score] <= 2 and [F Score] >= 3 then "At Risk"
+				            else if [R Score] <= 2 then "Hibernating"
+				            else "Needs Attention",
+				        type text
+				    ),
+				    WithRfmCode = Table.AddColumn(
+				        WithSegment,
+				        "RFM Code",
+				        each Text.From([R Score]) & Text.From([F Score]) & Text.From([M Score]),
+				        type text
+				    ),
+				
+				    // ---------- 4. Bring stats onto every customer (2 customers never ordered) -------------------
+				    Joined = Table.NestedJoin(ExpandedCountry, {"Customer ID"}, WithRfmCode, {"Customer ID"}, "S", JoinKind.LeftOuter),
+				    ExpandedStats = Table.ExpandTableColumn(
+				        Joined,
+				        "S",
+				        {"First Order Date", "Last Order Date", "Lifetime Orders", "Lifetime Sales (USD)", "Recency Days",
+				         "R Score", "F Score", "M Score", "RFM Segment", "RFM Code"}
+				    ),
+				    NoPurchases = Table.ReplaceValue(ExpandedStats, null, "No Purchases", Replacer.ReplaceValue, {"RFM Segment"}),
+				    WithCohort = Table.AddColumn(
+				        NoPurchases,
+				        "Cohort Month",
+				        each if [First Order Date] = null then null else Date.StartOfMonth([First Order Date]),
+				        type nullable date
+				    ),
+				    SegmentOrder = Table.AddColumn(
+				        WithCohort,
+				        "RFM Segment Order",
+				        each List.PositionOf({"Champions", "Loyal", "New & Promising", "Needs Attention", "At Risk", "Hibernating", "No Purchases"}, [RFM Segment]) + 1,
+				        Int64.Type
+				    ),
+				    Typed = Table.TransformColumnTypes(
+				        SegmentOrder,
+				        {
+				            {"Country ISO3", type text}, {"Market", type text}, {"First Order Date", type date}, {"Last Order Date", type date},
+				            {"Lifetime Orders", Int64.Type}, {"Lifetime Sales (USD)", Currency.Type}, {"Recency Days", Int64.Type},
+				            {"R Score", Int64.Type}, {"F Score", Int64.Type}, {"M Score", Int64.Type}, {"RFM Segment", type text}, {"RFM Code", type text}
+				        }
+				    )
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

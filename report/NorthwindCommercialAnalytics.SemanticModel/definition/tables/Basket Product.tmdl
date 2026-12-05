@@ -1,0 +1,41 @@
+table 'Basket Product'
+	lineageTag: eacf0796-31e1-4efa-9475-0841bd560303
+
+	column 'Basket Product ID'
+		formatString: 0
+		lineageTag: 0338cb91-249d-478f-a2bb-03e07e38aca0
+		summarizeBy: count
+		isNameInferred
+		sourceColumn: [Basket Product ID]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Basket Product'
+		lineageTag: 5a499ad2-b54a-49a2-b35a-ca5d84b55fea
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Basket Product]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Basket Category'
+		lineageTag: d5207022-e4c8-46a1-badc-addab66fed73
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Basket Category]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Basket Product' = calculated
+		mode: import
+		source =
+				
+				SELECTCOLUMNS (
+				    'Product',
+				    "Basket Product ID", 'Product'[Product ID],
+				    "Basket Product", 'Product'[Product Name],
+				    "Basket Category", 'Product'[Category]
+				)
+
+	annotation PBI_Id = 8d0ad37993ec4f418ca51cc8e3db24b7
+

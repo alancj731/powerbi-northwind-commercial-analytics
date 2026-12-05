@@ -1,0 +1,360 @@
+table Sales
+	lineageTag: c23b897f-7021-4624-ae00-5bfebc4ab108
+
+	column 'Order ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 37df78d7-2687-4ea4-9395-4a0e5bf61901
+		summarizeBy: count
+		sourceColumn: Order ID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Line Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: eda4f660-fea2-45e6-9e5c-9ce9b467433e
+		summarizeBy: sum
+		sourceColumn: Line Number
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 98bfdb68-b4ee-426e-aa5b-766621ae57e0
+		summarizeBy: none
+		sourceColumn: Order Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Required Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ef6f41c3-26c0-47e2-8362-10a5b61cbaa2
+		summarizeBy: none
+		sourceColumn: Required Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Ship Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 5464a23a-8ba0-4be6-84a6-df0debcb2fa9
+		summarizeBy: none
+		sourceColumn: Ship Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Customer ID'
+		dataType: string
+		isHidden
+		lineageTag: 5fa4c5d3-b493-4456-8044-cf2e2bb4e51c
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product ID'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9f8be285-d5c6-4355-90b9-988a8c2f869b
+		summarizeBy: none
+		sourceColumn: Product ID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Employee ID'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4945ab70-a551-4805-90a4-0e925f0290e5
+		summarizeBy: none
+		sourceColumn: Employee ID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Shipper ID'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e3c8a432-3c73-4d0c-a687-816c4f35b495
+		summarizeBy: none
+		sourceColumn: Shipper ID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Country ISO3'
+		dataType: string
+		isHidden
+		lineageTag: 2e88f051-0bde-4cf9-9b0d-c84b368b434c
+		summarizeBy: none
+		sourceColumn: Country ISO3
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quantity
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 59e8d69d-d543-42f4-a45e-3ef999db3c61
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Unit Price'
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 6c539f2c-189d-47d3-8545-656e59459c4c
+		summarizeBy: sum
+		sourceColumn: Unit Price
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column Discount
+		dataType: double
+		isHidden
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 27825279-b38d-4523-a8a7-4a7ea1ce6b06
+		summarizeBy: sum
+		sourceColumn: Discount
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Gross Amount'
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 9b539a2f-7d71-4a5d-a0d8-d05f91741545
+		summarizeBy: sum
+		sourceColumn: Gross Amount
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column 'Discount Amount'
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 408f45bd-b153-48b1-8517-fad90bf93f57
+		summarizeBy: sum
+		sourceColumn: Discount Amount
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column 'Net Amount'
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: b4ee18f1-2bd1-408a-9283-86d94c53d022
+		summarizeBy: sum
+		sourceColumn: Net Amount
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column 'Freight Allocated'
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 56f3b287-3de9-4ec5-b2c7-5835c7a53f2e
+		summarizeBy: sum
+		sourceColumn: Freight Allocated
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column 'Cost Amount'
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: c06bc8e1-de02-49e4-8147-d8fa0b0c40b5
+		summarizeBy: sum
+		sourceColumn: Cost Amount
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column 'Ship Status'
+		dataType: string
+		lineageTag: 6cdee1e7-c3c2-4d6f-a3e6-6db5261ee62b
+		summarizeBy: none
+		sourceColumn: Ship Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Days to Ship'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6964c095-1f7f-4856-979f-62e98c1adcdf
+		summarizeBy: sum
+		sourceColumn: Days to Ship
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Days Late'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6afad45b-e912-4c6a-9640-1f609e2b27ea
+		summarizeBy: sum
+		sourceColumn: Days Late
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Sales = m
+		mode: import
+		queryGroup: '05 Facts'
+		source =
+				// Query name : Sales                  Group: 05 Facts               Load: ON
+				// Grain: one row per ORDER LINE (2,155 rows).
+				//
+				// Techniques shown:
+				//   * Nested-table transformation inside Table.Group: per order we number the lines and
+				//     ALLOCATE the order-level freight to lines in proportion to line value.
+				//     -> order-level freight becomes additive at line grain (sum by product/category works).
+				//   * Merges with a CSV source (standard costs) and a dimension (country key).
+				//   * Derived business columns (ship status, days to ship, days late) computed once at refresh.
+				let
+				    Lines = stg_SalesLines,
+				
+				    // ---------- 1. Per-order work in a nested table ------------------------------------------
+				    PerOrder = Table.Group(
+				        Lines,
+				        {"Order ID"},
+				        {
+				            {
+				                "Lines",
+				                (orderLines as table) as table =>
+				                    let
+				                        OrderNet = List.Sum(orderLines[Net Amount]),
+				                        LineCount = Table.RowCount(orderLines),
+				                        Sorted = Table.Sort(orderLines, {{"Product ID", Order.Ascending}}),
+				                        Numbered = Table.AddIndexColumn(Sorted, "Line Number", 1, 1, Int64.Type),
+				                        WithFreight = Table.AddColumn(
+				                            Numbered,
+				                            "Freight Allocated",
+				                            each if OrderNet = 0 then [Freight] / LineCount else [Freight] * [Net Amount] / OrderNet,
+				                            Currency.Type
+				                        )
+				                    in
+				                        WithFreight,
+				                type table
+				            }
+				        }
+				    ),
+				    Combined = Table.Combine(PerOrder[Lines]),
+				
+				    // ---------- 2. Standard cost -> cost amount (secured later with OLS) -----------------------
+				    WithCost = Table.NestedJoin(Combined, {"Product ID"}, stg_ProductCosts, {"Product ID"}, "PC", JoinKind.LeftOuter),
+				    ExpandedCost = Table.ExpandTableColumn(WithCost, "PC", {"Standard Unit Cost"}),
+				    CostAmount = Table.AddColumn(ExpandedCost, "Cost Amount", each [Quantity] * [Standard Unit Cost], Currency.Type),
+				
+				    // ---------- 3. Country key (star schema: Sales -> Country directly) -----------------------
+				    WithCountry = Table.NestedJoin(CostAmount, {"Customer ID"}, Customer, {"Customer ID"}, "Cu", JoinKind.LeftOuter),
+				    ExpandedCountry = Table.ExpandTableColumn(WithCountry, "Cu", {"Country ISO3"}),
+				
+				    // ---------- 4. Fulfilment attributes -------------------------------------------------------
+				    ShipStatus = Table.AddColumn(
+				        ExpandedCountry,
+				        "Ship Status",
+				        each
+				            if [Ship Date] = null then "Not Shipped"
+				            else if [Ship Date] > [Required Date] then "Shipped Late"
+				            else "Shipped On Time",
+				        type text
+				    ),
+				    DaysToShip = Table.AddColumn(
+				        ShipStatus,
+				        "Days to Ship",
+				        each if [Ship Date] = null then null else Duration.Days([Ship Date] - [Order Date]),
+				        Int64.Type
+				    ),
+				    DaysLate = Table.AddColumn(
+				        DaysToShip,
+				        "Days Late",
+				        each if [Ship Status] = "Shipped Late" then Duration.Days([Ship Date] - [Required Date]) else null,
+				        Int64.Type
+				    ),
+				
+				    // ---------- 5. Final shape -----------------------------------------------------------------
+				    Selected = Table.SelectColumns(
+				        DaysLate,
+				        {
+				            "Order ID", "Line Number", "Order Date", "Required Date", "Ship Date",
+				            "Customer ID", "Product ID", "Employee ID", "Shipper ID", "Country ISO3",
+				            "Quantity", "Unit Price", "Discount", "Gross Amount", "Discount Amount", "Net Amount",
+				            "Freight Allocated", "Cost Amount", "Ship Status", "Days to Ship", "Days Late"
+				        }
+				    ),
+				    Typed = Table.TransformColumnTypes(
+				        Selected,
+				        {
+				            {"Order ID", Int64.Type}, {"Line Number", Int64.Type}, {"Order Date", type date}, {"Required Date", type date},
+				            {"Ship Date", type date}, {"Customer ID", type text}, {"Product ID", Int64.Type}, {"Employee ID", Int64.Type},
+				            {"Shipper ID", Int64.Type}, {"Country ISO3", type text}, {"Quantity", Int64.Type}, {"Unit Price", Currency.Type},
+				            {"Discount", Percentage.Type}, {"Gross Amount", Currency.Type}, {"Discount Amount", Currency.Type},
+				            {"Net Amount", Currency.Type}, {"Freight Allocated", Currency.Type}, {"Cost Amount", Currency.Type},
+				            {"Ship Status", type text}, {"Days to Ship", Int64.Type}, {"Days Late", Int64.Type}
+				        }
+				    )
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

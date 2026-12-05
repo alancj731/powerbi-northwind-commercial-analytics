@@ -1,0 +1,51 @@
+relationship f1359c04-cfed-8ee4-14c8-7bbe25f3bff7
+	fromColumn: Sales.'Order Date'
+	toColumn: Date.Date
+
+relationship 074be534-4e8b-8a75-c9f1-bdb71d1716dd
+	isActive: false
+	fromColumn: Sales.'Ship Date'
+	toColumn: Date.Date
+
+relationship 280db173-f814-040b-99c0-7ba769d8c2e9
+	fromColumn: Sales.'Customer ID'
+	toColumn: Customer.'Customer ID'
+
+relationship 2f2ad283-f7a3-930c-d1bd-beb27e029a86
+	fromColumn: Sales.'Employee ID'
+	toColumn: Employee.'Employee ID'
+
+relationship 1119c06e-63a0-0c9a-4394-4b85fabab23c
+	fromColumn: Sales.'Shipper ID'
+	toColumn: Shipper.'Shipper ID'
+
+relationship f5ffacf5-b6b5-6c55-2ddd-39ad0fc881ab
+	fromColumn: Sales.'Product ID'
+	toColumn: Product.'Product ID'
+
+relationship 9a332f69-9c0f-4655-31be-16cf8a8077fc
+	fromColumn: Sales.'Country ISO3'
+	toColumn: Country.'Country ISO3'
+
+relationship 446e468a-089d-8e3d-5dc4-23ef4059340c
+	fromColumn: Targets.'Month Start'
+	toColumn: Date.Date
+
+relationship b316ccf0-2625-f8d9-7351-5233ac13dc87
+	fromColumn: Targets.'Employee ID'
+	toColumn: Employee.'Employee ID'
+
+relationship b05c426c-0a16-c3d1-c23c-33b4e4b8c879
+	fromColumn: 'FX Rate'.Date
+	toColumn: Date.Date
+
+relationship 2df24689-8c24-f8ce-9cfc-77d59d6fb85a
+	fromColumn: 'Country Indicator'.'Country ISO3'
+	toColumn: Country.'Country ISO3'
+
+relationship af8fd91a-c306-066a-c723-4923d1fb1d7c
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: Product.'Product ID'
+	toColumn: 'Product Cost'.'Product ID'
+

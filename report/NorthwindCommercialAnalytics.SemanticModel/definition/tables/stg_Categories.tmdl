@@ -1,0 +1,52 @@
+table stg_Categories
+	lineageTag: 22b1b7b6-c111-454c-8694-e73830d4cd93
+
+	column 'Category ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 073bc8ac-a485-47db-a0a2-4885c48aa538
+		summarizeBy: count
+		sourceColumn: Category ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: 0923415c-1bb2-4b8c-a4d1-dc38159ea5b5
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Category Description'
+		dataType: string
+		lineageTag: 35cd37b4-ab3a-492d-9534-f2c02481fa1f
+		summarizeBy: none
+		sourceColumn: Category Description
+
+		annotation SummarizationSetBy = Automatic
+
+	partition stg_Categories = m
+		mode: import
+		queryGroup: '03 Staging'
+		source =
+				// Query name : stg_Categories         Group: 03 Staging             Load: OFF
+				// The Picture column (an OLE-wrapped bitmap) is dropped: it is large and adds nothing to the model.
+				let
+				    Source = src_Northwind{[Name = "Categories", Signature = "table"]}[Data],
+				    SelectedColumns = Table.SelectColumns(Source, {"CategoryID", "CategoryName", "Description"}),
+				    Renamed = Table.RenameColumns(
+				        SelectedColumns,
+				        {{"CategoryID", "Category ID"}, {"CategoryName", "Category"}, {"Description", "Category Description"}}
+				    ),
+				    Typed = Table.TransformColumnTypes(
+				        Renamed,
+				        {{"Category ID", Int64.Type}, {"Category", type text}, {"Category Description", type text}}
+				    )
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

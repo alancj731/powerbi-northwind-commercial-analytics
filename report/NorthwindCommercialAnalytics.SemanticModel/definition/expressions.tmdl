@@ -1,0 +1,276 @@
+expression pNorthwindUrl = " https://services.odata.org/V4/Northwind/Northwind.svc/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 4983e791-19fa-4c0b-97a1-022e154d30b8
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression pRepoRawBaseUrl = "https://raw.githubusercontent.com/alancj731/powerbi-northwind-commercial-analytics/dev/data/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 5712a6f1-5610-4cd9-829f-f7904bc90116
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression pYearOffset = 28 meta [IsParameterQuery=true, Type="Number", IsParameterQueryRequired=true]
+	lineageTag: 4c78cb8d-4b5e-461b-85a7-7a96835e73e8
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Number
+
+expression pFiscalYearStartMonth = 7 meta [IsParameterQuery=true, Type="Number", IsParameterQueryRequired=true]
+	lineageTag: b056e1b1-da5e-4ca4-87cc-f0bbc7e917b4
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Number
+
+expression pWorldBankPageSize = 500 meta [IsParameterQuery=true, Type="Number", IsParameterQueryRequired=true]
+	lineageTag: e25c5613-c8ab-4a92-987d-6b1105daa15a
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Number
+
+expression pReportingCurrencies = "EUR,GBP,CAD,SEK,CHF,BRL,MXN" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 4598d58a-21da-426c-8f18-6ce7a5ab2073
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression pWorldBankStartYear = 2015 meta [IsParameterQuery=true, Type="Number", IsParameterQueryRequired=true]
+	lineageTag: 82151bde-9f69-4625-9700-352700dbe825
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Number
+
+expression pWorldBankEndYear = 2025 meta [IsParameterQuery=true, Type="Number", IsParameterQueryRequired=true]
+	lineageTag: f50ef9f5-9e18-46e0-8235-64642df3cb1a
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Number
+
+expression fnGetFxRates =
+		// Query name : fnGetFxRates           Group: 01 Functions           Load: n/a (function)
+		// Daily USD-based FX rates from the Frankfurter API (European Central Bank reference rates, no key).
+		// Returns one row per (business day, currency): Date | Currency Code | Rate  (1 USD = Rate units).
+		//
+		// Example: fnGetFxRates(#date(2024, 7, 1), #date(2024, 7, 31), "EUR,GBP")
+		let
+		    GetFxRates = (startDate as date, endDate as date, symbolsCsv as text) as table =>
+		        let
+		            ToIsoText = (d as date) as text => Date.ToText(d, [Format = "yyyy-MM-dd", Culture = "en-US"]),
+		            Symbols = List.Transform(Text.Split(symbolsCsv, ","), Text.Trim),
+		
+		            Response = Web.Contents(
+		                "https://api.frankfurter.dev/v1/",
+		                [
+		                    RelativePath = ToIsoText(startDate) & ".." & ToIsoText(endDate),
+		                    Query = [base = "USD", symbols = Text.Combine(Symbols, ",")],
+		                    Timeout = #duration(0, 0, 5, 0)
+		                ]
+		            ),
+		            Json = Json.Document(Response),
+		
+		            // Json[rates] is a record of records: [ #"2024-07-01" = [EUR = 0.93, GBP = 0.79], ... ]
+		            RatesByDay = Record.ToTable(Json[rates]),
+		            Expanded = Table.ExpandRecordColumn(RatesByDay, "Value", Symbols),
+		            Unpivoted = Table.UnpivotOtherColumns(Expanded, {"Name"}, "Currency Code", "Rate"),
+		            Renamed = Table.RenameColumns(Unpivoted, {{"Name", "Date"}}),
+		            Typed = Table.TransformColumns(
+		                Renamed,
+		                {
+		                    {"Date", each Date.FromText(_, [Format = "yyyy-MM-dd", Culture = "en-US"]), type date},
+		                    {"Rate", each Number.From(_), type number}
+		                }
+		            ),
+		            TypedCode = Table.TransformColumnTypes(Typed, {{"Currency Code", type text}})
+		        in
+		            TypedCode
+		in
+		    GetFxRates
+	lineageTag: 01a8c4ef-f69a-4264-a3fa-51d0b997a25d
+	queryGroup: '01 Functions'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+
+expression fnGetRepoCsv =
+		// Query name : fnGetRepoCsv           Group: 01 Functions           Load: n/a (function)
+		// Reads a CSV file from the /data folder of your public GitHub repo (see pRepoRawBaseUrl).
+		// Hosting the small synthetic files on GitHub keeps EVERY source in the model a cloud source,
+		// so scheduled refresh in the Power BI service works without an on-premises data gateway.
+		//
+		// Example: fnGetRepoCsv("product_costs.csv")
+		let
+		    GetRepoCsv = (fileName as text) as table =>
+		        let
+		            Source = Web.Contents(pRepoRawBaseUrl, [RelativePath = fileName]),
+		            Csv = Csv.Document(Source, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		            Promoted = Table.PromoteHeaders(Csv, [PromoteAllScalars = true])
+		        in
+		            Promoted
+		in
+		    GetRepoCsv
+	lineageTag: 9b19e78e-5445-4fe7-a619-682b12e7afc9
+	queryGroup: '01 Functions'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+
+expression fnGetWorldBankIndicator =
+		// Query name : fnGetWorldBankIndicator  Group: 01 Functions         Load: n/a (function)
+		// Downloads ONE World Bank indicator for all countries, following the API's pagination.
+		//
+		// Techniques shown:
+		//   * Web.Contents with a STATIC base URL + RelativePath/Query options. A URL built by string
+		//     concatenation works in Desktop but fails scheduled refresh in the service
+		//     ("This dataset includes a dynamic data source"). This pattern refreshes fine.
+		//   * ManualStatusHandling + Value.Metadata to turn HTTP errors into readable M errors.
+		//   * List.Generate as a "while" loop over API pages.
+		//   * Table.FromRecords with an explicit table type (typed columns without an extra step).
+		//   * An explicit Timeout: the API sometimes needs 30-80 s for an uncached request, close to
+		//     Power Query's default 100 s limit.
+		//
+		// Example: fnGetWorldBankIndicator("SP.POP.TOTL")
+		let
+		    GetIndicator = (indicatorCode as text) as table =>
+		        let
+		            BaseUrl = "https://api.worldbank.org/v2/",
+		            YearRange = Text.From(pWorldBankStartYear) & ":" & Text.From(pWorldBankEndYear),
+		            ResultType = type table [
+		                #"Country ISO3" = text,
+		                Year = Int64.Type,
+		                #"Indicator Code" = text,
+		                #"Indicator Name" = text,
+		                Value = number
+		            ],
+		
+		            GetPage = (pageNumber as number) as list =>
+		                let
+		                    Response = Web.Contents(
+		                        BaseUrl,
+		                        [
+		                            RelativePath = "country/all/indicator/" & indicatorCode,
+		                            Query = [
+		                                format = "json",
+		                                date = YearRange,
+		                                per_page = Text.From(pWorldBankPageSize),
+		                                page = Text.From(pageNumber)
+		                            ],
+		                            ManualStatusHandling = {400, 404, 429, 500, 502, 503},
+		                            Timeout = #duration(0, 0, 5, 0)
+		                        ]
+		                    ),
+		                    Status = Value.Metadata(Response)[Response.Status],
+		                    Parsed =
+		                        if Status <> 200 then
+		                            error Error.Record(
+		                                "WorldBank.HttpError",
+		                                "World Bank API returned HTTP " & Text.From(Status),
+		                                [Indicator = indicatorCode, Page = pageNumber]
+		                            )
+		                        else
+		                            Json.Document(Response),
+		                    // A bad indicator code still returns HTTP 200, but with a single "message" element.
+		                    Validated =
+		                        if List.Count(Parsed) < 2 then
+		                            error Error.Record("WorldBank.ApiError", "World Bank API error for " & indicatorCode, Parsed{0})
+		                        else
+		                            Parsed
+		                in
+		                    Validated,
+		
+		            FirstPage = GetPage(1),
+		            PageCount = FirstPage{0}[pages],
+		
+		            // Each state is a record; Body of the next page is only requested while Page <= PageCount
+		            // (record fields are lazy, so the call for page PageCount + 1 is never made).
+		            Pages = List.Generate(
+		                () => [Page = 1, Body = FirstPage],
+		                each [Page] <= PageCount,
+		                each [Page = [Page] + 1, Body = GetPage([Page] + 1)],
+		                each [Body]{1}
+		            ),
+		            Records = if PageCount = 0 then {} else List.Combine(Pages),
+		
+		            AsTable = Table.FromRecords(
+		                List.Transform(
+		                    Records,
+		                    each [
+		                        #"Country ISO3" = [countryiso3code],
+		                        Year = Number.From([date]),
+		                        #"Indicator Code" = [indicator][id],
+		                        #"Indicator Name" = [indicator][value],
+		                        Value = [value]
+		                    ]
+		                ),
+		                ResultType
+		            ),
+		            // Aggregates (e.g. "World") have an empty ISO3 code; missing years come back as null.
+		            RealObservations = Table.SelectRows(AsTable, each [Value] <> null and [Country ISO3] <> "")
+		        in
+		            RealObservations
+		in
+		    GetIndicator
+	lineageTag: e321dd90-e643-4188-975c-4ced348b982f
+	queryGroup: '01 Functions'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+
+expression fnShiftDate =
+		// Query name : fnShiftDate            Group: 01 Functions           Load: n/a (function)
+		// Shifts a Northwind date into the present by N years.
+		//
+		// WHY this function exists - a classic Power Query bug:
+		//   OData returns Northwind dates as datetimezone values in UTC ("1996-07-04T00:00:00Z").
+		//   Date.From(datetimezone) converts to the LOCAL time zone first, so on a VM set to e.g.
+		//   UTC-6 the order date silently becomes 1996-07-03. The Power BI service runs in UTC,
+		//   so Desktop and Service would even disagree. DateTimeZone.RemoveZone keeps the clock time
+		//   as-is and drops the offset -> the date never moves.
+		//
+		// The documentation metadata below shows up when you select the function in Power Query.
+		let
+		    ShiftDate = (value as any, yearOffset as number) as nullable date =>
+		        let
+		            AsDate =
+		                if value = null then null
+		                else if value is datetimezone then Date.From(DateTimeZone.RemoveZone(value))
+		                else Date.From(value)
+		        in
+		            if AsDate = null then null else Date.AddYears(AsDate, yearOffset),
+		
+		    ShiftDateType = type function (
+		        value as (type any meta [
+		            Documentation.FieldCaption = "Source value",
+		            Documentation.FieldDescription = "A date, datetime or datetimezone value from Northwind (null allowed)."
+		        ]),
+		        yearOffset as (type number meta [
+		            Documentation.FieldCaption = "Year offset",
+		            Documentation.FieldDescription = "Number of years to add. Use a multiple of 28 to keep weekdays and leap days aligned."
+		        ])
+		    ) as nullable date meta [
+		        Documentation.Name = "fnShiftDate",
+		        Documentation.LongDescription = "Converts a Northwind date/datetime/datetimezone to a date WITHOUT time-zone conversion, then adds the given number of years.",
+		        Documentation.Examples = {
+		            [Description = "Shift the first Northwind order", Code = "fnShiftDate(#datetimezone(1996, 7, 4, 0, 0, 0, 0, 0), 28)", Result = "#date(2024, 7, 4)"],
+		            [Description = "Leap day stays a leap day", Code = "fnShiftDate(#date(1996, 2, 29), 28)", Result = "#date(2024, 2, 29)"]
+		        }
+		    ]
+		in
+		    Value.ReplaceType(ShiftDate, ShiftDateType)
+	lineageTag: b750246d-b13d-47c8-9602-1ccad7312b3e
+	queryGroup: '01 Functions'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Function
+

@@ -1,0 +1,127 @@
+table stg_Products
+	lineageTag: 9f86d9d8-7f0e-4c13-95e6-382c7d9eb148
+
+	column 'Product ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 49682d6b-7e4b-4b1f-84ab-41ae94a16630
+		summarizeBy: count
+		sourceColumn: Product ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Name'
+		dataType: string
+		lineageTag: b58c2d67-9cae-40b3-b4d9-a531140d6271
+		summarizeBy: none
+		sourceColumn: Product Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Supplier ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 7edb02c3-b1b0-41af-889c-ab9be525648e
+		summarizeBy: count
+		sourceColumn: Supplier ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Category ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 36b83a41-39a7-4f2e-9b9a-5e822af32f63
+		summarizeBy: count
+		sourceColumn: Category ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Quantity Per Unit'
+		dataType: string
+		lineageTag: 1ce6178d-24ac-4c3e-ba29-9dd1b37d56d3
+		summarizeBy: none
+		sourceColumn: Quantity Per Unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'List Price'
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 71f18969-0ca6-4648-9293-e2dea7bb3e85
+		summarizeBy: sum
+		sourceColumn: List Price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column 'Units In Stock'
+		dataType: int64
+		formatString: 0
+		lineageTag: 1cfe0aef-106b-4dc0-b14f-43d725fea55a
+		summarizeBy: sum
+		sourceColumn: Units In Stock
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Units On Order'
+		dataType: int64
+		formatString: 0
+		lineageTag: 0c476406-fd6f-4a23-93c3-42e65471ba55
+		summarizeBy: sum
+		sourceColumn: Units On Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Reorder Level'
+		dataType: int64
+		formatString: 0
+		lineageTag: 7e24cfdb-46be-4dad-b964-4bfb4fa69cd2
+		summarizeBy: sum
+		sourceColumn: Reorder Level
+
+		annotation SummarizationSetBy = Automatic
+
+	column Discontinued
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: ad6f3e59-2502-4e54-9d57-003baeb0609a
+		summarizeBy: none
+		sourceColumn: Discontinued
+
+		annotation SummarizationSetBy = Automatic
+
+	partition stg_Products = m
+		mode: import
+		queryGroup: '03 Staging'
+		source =
+				// Query name : stg_Products           Group: 03 Staging             Load: OFF
+				let
+				    Source = src_Northwind{[Name = "Products", Signature = "table"]}[Data],
+				    SelectedColumns = Table.SelectColumns(
+				        Source,
+				        {"ProductID", "ProductName", "SupplierID", "CategoryID", "QuantityPerUnit", "UnitPrice", "UnitsInStock", "UnitsOnOrder", "ReorderLevel", "Discontinued"}
+				    ),
+				    Renamed = Table.RenameColumns(
+				        SelectedColumns,
+				        {
+				            {"ProductID", "Product ID"}, {"ProductName", "Product Name"}, {"SupplierID", "Supplier ID"},
+				            {"CategoryID", "Category ID"}, {"QuantityPerUnit", "Quantity Per Unit"}, {"UnitPrice", "List Price"},
+				            {"UnitsInStock", "Units In Stock"}, {"UnitsOnOrder", "Units On Order"}, {"ReorderLevel", "Reorder Level"}
+				        }
+				    ),
+				    Typed = Table.TransformColumnTypes(
+				        Renamed,
+				        {
+				            {"Product ID", Int64.Type}, {"Product Name", type text}, {"Supplier ID", Int64.Type}, {"Category ID", Int64.Type},
+				            {"Quantity Per Unit", type text}, {"List Price", Currency.Type}, {"Units In Stock", Int64.Type},
+				            {"Units On Order", Int64.Type}, {"Reorder Level", Int64.Type}, {"Discontinued", type logical}
+				        }
+				    )
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

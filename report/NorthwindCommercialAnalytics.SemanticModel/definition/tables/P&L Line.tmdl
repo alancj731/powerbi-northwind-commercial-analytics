@@ -1,0 +1,50 @@
+table 'P&L Line'
+	lineageTag: 90ab0a95-e1d9-4a53-a0f5-14150139c67f
+
+	column Line
+		lineageTag: fac164cc-070d-4d53-92f9-82fc2714c5f8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Line]
+		sortByColumn: 'Line Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Line Order'
+		formatString: 0
+		lineageTag: 192810c4-715c-4af7-a6ed-ccd4e9b2ba59
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Line Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Line Type'
+		lineageTag: deb9ba72-9d83-4579-b4b8-468a691b7629
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Line Type]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'P&L Line' = calculated
+		mode: import
+		source =
+				
+				DATATABLE (
+				    "Line", STRING,
+				    "Line Order", INTEGER,
+				    "Line Type", STRING,
+				    {
+				        { "Gross Sales", 1, "Value" },
+				        { "Discounts", 2, "Value" },
+				        { "Net Sales", 3, "Subtotal" },
+				        { "COGS", 4, "Value" },
+				        { "Gross Margin", 5, "Subtotal" },
+				        { "Freight", 6, "Value" },
+				        { "Contribution Margin", 7, "Subtotal" }
+				    }
+				)
+
+	annotation PBI_Id = 5b6acfdf25c54d93b94fb0c72cfe0ab5
+

@@ -1,0 +1,364 @@
+table Date
+	lineageTag: d4085354-1a7b-4176-86d4-206c7a557b60
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: f4742da6-cba0-4a1e-896b-d3892c487e43
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 391f2fef-33d1-4910-b615-8787c02ba829
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Quarter Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: 8b8715bd-cc10-4aea-9f3c-a23104f41f0c
+		summarizeBy: sum
+		sourceColumn: Quarter Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		dataType: string
+		lineageTag: cc117c00-ba85-4ead-bc14-df804fe85287
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Quarter'
+		dataType: string
+		lineageTag: cc5601b0-9cc4-46cb-8906-f5e47ddbd634
+		summarizeBy: none
+		sourceColumn: Year Quarter
+		sortByColumn: 'Year Quarter Number'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Quarter Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: 69ddd513-cd49-4a02-b0bb-b3ca72c92827
+		summarizeBy: sum
+		sourceColumn: Year Quarter Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: d3425060-c7f1-44f5-8a56-ce3555742334
+		summarizeBy: sum
+		sourceColumn: Month Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Name'
+		dataType: string
+		lineageTag: 5d872baf-b453-4b9c-b287-99d240d30211
+		summarizeBy: none
+		sourceColumn: Month Name
+		sortByColumn: 'Month Number'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Short'
+		dataType: string
+		lineageTag: 798a03b8-d6a6-4439-b900-eb5fbcacbb7b
+		summarizeBy: none
+		sourceColumn: Month Short
+		sortByColumn: 'Month Number'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Month'
+		dataType: string
+		lineageTag: f57bccdc-a0a8-449f-a642-7f5a512e9a32
+		summarizeBy: none
+		sourceColumn: Year Month
+		sortByColumn: 'Fiscal Month Number'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Month Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: bddaa05c-5db5-4c3f-ad52-93a73714980c
+		summarizeBy: sum
+		sourceColumn: Year Month Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Sequence'
+		dataType: int64
+		formatString: 0
+		lineageTag: 067b13b2-4ac2-4327-ac51-026940f3bd83
+		summarizeBy: sum
+		sourceColumn: Month Sequence
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 72e07dc2-123d-40de-900e-97680d8753fc
+		summarizeBy: none
+		sourceColumn: Month Start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Month End'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 2d5a9dc4-8440-459f-b2e9-02fb8fcaa240
+		summarizeBy: none
+		sourceColumn: Month End
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Day of Month'
+		dataType: int64
+		formatString: 0
+		lineageTag: 7cb5b5dc-53bd-47ff-8ab6-beac35182847
+		summarizeBy: sum
+		sourceColumn: Day of Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day of Week Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: cda321b1-0308-451a-aad7-45f1631a4adc
+		summarizeBy: sum
+		sourceColumn: Day of Week Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day Name'
+		dataType: string
+		lineageTag: 9d8ad183-997b-469c-b1e7-c95365909bfa
+		summarizeBy: none
+		sourceColumn: Day Name
+		sortByColumn: 'Day of Week Number'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day Short'
+		dataType: string
+		lineageTag: c9ce59c1-9a75-4121-bc87-f060a0453614
+		summarizeBy: none
+		sourceColumn: Day Short
+		sortByColumn: 'Day of Week Number'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Weekend'
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 291cfd4d-d8f4-46c1-94ba-e681213bd680
+		summarizeBy: none
+		sourceColumn: Is Weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ISO Week Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: c5d79b06-5b7b-4171-8806-dee94ccd95fd
+		summarizeBy: sum
+		sourceColumn: ISO Week Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ISO Year'
+		dataType: int64
+		formatString: 0
+		lineageTag: 6cb479e0-8bf0-46e5-a856-c8b9ce9e629d
+		summarizeBy: sum
+		sourceColumn: ISO Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fiscal Year Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: 740694ac-a5ab-4c84-87e2-cb12f1ded406
+		summarizeBy: sum
+		sourceColumn: Fiscal Year Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fiscal Year'
+		dataType: string
+		lineageTag: 436a5864-f115-4427-baf4-413f742fd61a
+		summarizeBy: none
+		sourceColumn: Fiscal Year
+		sortByColumn: 'Fiscal Year Number'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fiscal Month Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: a74a56b6-ec82-4629-891c-67416d0f08e9
+		summarizeBy: sum
+		sourceColumn: Fiscal Month Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Fiscal Quarter'
+		dataType: string
+		lineageTag: 867a4e06-c59d-4e08-be78-c7515580b8d6
+		summarizeBy: none
+		sourceColumn: Fiscal Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy Calendar
+		lineageTag: 8d336ac5-a9d4-4b04-943b-e369ed4b87b6
+
+		level Year
+			lineageTag: e7fe24e8-d985-4d4e-b74a-b43ea91dca30
+			column: Year
+
+		level 'Year Quarter'
+			lineageTag: 14397e8f-eb5e-4bc0-a880-9a32043d13b9
+			column: 'Year Quarter'
+
+		level 'Year Month'
+			lineageTag: 1e566ec7-74dc-44c3-b0ee-fdf9252cb5c6
+			column: 'Year Month'
+
+		level Date
+			lineageTag: b734612b-948c-4ce1-9fe4-4ff4911615c6
+			column: Date
+
+	hierarchy Fiscal
+		lineageTag: e362023c-be89-4dd0-a172-37c0d3d80a99
+
+		level 'Fiscal Year'
+			lineageTag: d2c81f19-2acc-44ad-8270-5c1b9b0a8a62
+			column: 'Fiscal Year'
+
+		level 'Fiscal Quarter'
+			lineageTag: 7c575b71-36c9-4ab6-bae9-fb79aa865418
+			column: 'Fiscal Quarter'
+
+		level 'Year Month'
+			lineageTag: bf3df7bf-5c2d-4e02-b38f-7e9593fd1224
+			column: 'Year Month'
+
+	partition Date = m
+		mode: import
+		queryGroup: '04 Dimensions'
+		source =
+				// Query name : Date                   Group: 04 Dimensions          Load: ON
+				// A complete calendar (whole years) generated in M - no gaps, as DAX time intelligence requires.
+				// After loading: Table tools > Mark as date table > Date column.
+				//
+				// Technique: all attributes are produced by ONE Table.AddColumn that returns a record,
+				// then expanded - one pass over the rows instead of ~25 separate steps.
+				let
+				    StartDate = cfg_ModelDates[CalendarStart],
+				    EndDate = cfg_ModelDates[CalendarEnd],
+				    DayCount = Duration.Days(EndDate - StartDate) + 1,
+				    Dates = List.Dates(StartDate, DayCount, #duration(1, 0, 0, 0)),
+				    Base = #table(type table [Date = date], List.Transform(Dates, each {_})),
+				
+				    Attributes = Table.AddColumn(
+				        Base,
+				        "Attributes",
+				        each
+				            let
+				                d = [Date],
+				                y = Date.Year(d),
+				                m = Date.Month(d),
+				                q = Date.QuarterOfYear(d),
+				                dow = Date.DayOfWeek(d, Day.Monday),                    // 0 = Monday ... 6 = Sunday
+				                isoThursday = Date.AddDays(d, 3 - dow),                 // ISO week belongs to the year of its Thursday
+				                fiscalYear = if m >= pFiscalYearStartMonth then y + 1 else y,
+				                fiscalMonth = Number.Mod(m - pFiscalYearStartMonth + 12, 12) + 1
+				            in
+				                [
+				                    Year = y,
+				                    #"Quarter Number" = q,
+				                    Quarter = "Q" & Text.From(q),
+				                    #"Year Quarter" = Text.From(y) & " Q" & Text.From(q),
+				                    #"Year Quarter Number" = y * 10 + q,
+				                    #"Month Number" = m,
+				                    #"Month Name" = Date.MonthName(d, "en-US"),
+				                    #"Month Short" = Text.Start(Date.MonthName(d, "en-US"), 3),
+				                    #"Year Month" = Text.Start(Date.MonthName(d, "en-US"), 3) & " " & Text.From(y),
+				                    #"Year Month Number" = y * 100 + m,
+				                    #"Month Sequence" = y * 12 + m - 1,                    // consecutive integer, handy for month math
+				                    #"Month Start" = Date.StartOfMonth(d),
+				                    #"Month End" = Date.EndOfMonth(d),
+				                    #"Day of Month" = Date.Day(d),
+				                    #"Day of Week Number" = dow + 1,
+				                    #"Day Name" = Date.DayOfWeekName(d, "en-US"),
+				                    #"Day Short" = Text.Start(Date.DayOfWeekName(d, "en-US"), 3),
+				                    #"Is Weekend" = dow >= 5,
+				                    #"ISO Week Number" = Number.IntegerDivide(Date.DayOfYear(isoThursday) - 1, 7) + 1,
+				                    #"ISO Year" = Date.Year(isoThursday),
+				                    #"Fiscal Year Number" = fiscalYear,
+				                    #"Fiscal Year" = "FY" & Text.From(fiscalYear),
+				                    #"Fiscal Month Number" = fiscalMonth,
+				                    #"Fiscal Quarter" = "FQ" & Text.From(Number.RoundUp(fiscalMonth / 3))
+				                ]
+				    ),
+				    FieldNames = Record.FieldNames(Attributes{0}[Attributes]),
+				    Expanded = Table.ExpandRecordColumn(Attributes, "Attributes", FieldNames),
+				    Typed = Table.TransformColumnTypes(
+				        Expanded,
+				        {
+				            {"Date", type date}, {"Year", Int64.Type}, {"Quarter Number", Int64.Type}, {"Quarter", type text},
+				            {"Year Quarter", type text}, {"Year Quarter Number", Int64.Type}, {"Month Number", Int64.Type},
+				            {"Month Name", type text}, {"Month Short", type text}, {"Year Month", type text},
+				            {"Year Month Number", Int64.Type}, {"Month Sequence", Int64.Type}, {"Month Start", type date},
+				            {"Month End", type date}, {"Day of Month", Int64.Type}, {"Day of Week Number", Int64.Type},
+				            {"Day Name", type text}, {"Day Short", type text}, {"Is Weekend", type logical},
+				            {"ISO Week Number", Int64.Type}, {"ISO Year", Int64.Type}, {"Fiscal Year Number", Int64.Type},
+				            {"Fiscal Year", type text}, {"Fiscal Month Number", Int64.Type}, {"Fiscal Quarter", type text}
+				        }
+				    )
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

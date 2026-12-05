@@ -1,0 +1,178 @@
+table stg_SalesLines
+	lineageTag: 52ed2792-6610-4d20-b1d5-d11f29020bf9
+
+	column 'Order ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 3bb78c7d-181b-4df9-9fde-47b781c7f379
+		summarizeBy: count
+		sourceColumn: Order ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 8e62199d-d17e-438c-b98d-5ed40dea05ab
+		summarizeBy: count
+		sourceColumn: Product ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Unit Price'
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: c1f44185-4e78-4958-94c7-33ff15901f17
+		summarizeBy: sum
+		sourceColumn: Unit Price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column Quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: ba7c9e91-652d-45c2-9a9d-f82be981a628
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column Discount
+		dataType: double
+		lineageTag: ba3a90f5-c6b0-4a7c-b14b-8ea6676fe2ad
+		summarizeBy: sum
+		sourceColumn: Discount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Customer ID'
+		dataType: string
+		lineageTag: 2ead6832-56e5-4250-adc9-c084e6612444
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Employee ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 46c3542b-b83a-477d-91a0-b31992fe450b
+		summarizeBy: count
+		sourceColumn: Employee ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Shipper ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: c41a7874-934f-41e8-b524-aedb630dfb86
+		summarizeBy: count
+		sourceColumn: Shipper ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f2ec116d-2955-4dc2-849a-4b9999df3798
+		summarizeBy: none
+		sourceColumn: Order Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Required Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c4f15197-88e1-46fa-8767-4c2b28004b8f
+		summarizeBy: none
+		sourceColumn: Required Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Ship Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 5d3a5fa9-ec94-4090-8bf2-56c4be54be75
+		summarizeBy: none
+		sourceColumn: Ship Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Freight
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 06f38ed1-3db1-4b22-9031-2129adc4bd26
+		summarizeBy: sum
+		sourceColumn: Freight
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column 'Gross Amount'
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: b0dd4561-b393-4138-a174-fa85dd093cef
+		summarizeBy: sum
+		sourceColumn: Gross Amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column 'Net Amount'
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 1cd778c8-f2f0-4662-aa2c-e545ccb522a3
+		summarizeBy: sum
+		sourceColumn: Net Amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column 'Discount Amount'
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 2dbd1e15-670f-4f50-b010-1f24fef722d7
+		summarizeBy: sum
+		sourceColumn: Discount Amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	partition stg_SalesLines = m
+		mode: import
+		queryGroup: '03 Staging'
+		source =
+				// Query name : stg_SalesLines         Group: 03 Staging             Load: OFF
+				// Order lines joined to their order header, with line amounts. Shared by the Sales fact
+				// and by the Customer dimension (RFM stats) so the logic lives in exactly one place.
+				let
+				    Joined = Table.NestedJoin(stg_OrderDetails, {"Order ID"}, stg_Orders, {"Order ID"}, "Order", JoinKind.Inner),
+				    Expanded = Table.ExpandTableColumn(
+				        Joined,
+				        "Order",
+				        {"Customer ID", "Employee ID", "Shipper ID", "Order Date", "Required Date", "Ship Date", "Freight"}
+				    ),
+				    GrossAmount = Table.AddColumn(Expanded, "Gross Amount", each [Unit Price] * [Quantity], Currency.Type),
+				    NetAmount = Table.AddColumn(GrossAmount, "Net Amount", each [Gross Amount] * (1 - [Discount]), Currency.Type),
+				    DiscountAmount = Table.AddColumn(NetAmount, "Discount Amount", each [Gross Amount] - [Net Amount], Currency.Type)
+				in
+				    DiscountAmount
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

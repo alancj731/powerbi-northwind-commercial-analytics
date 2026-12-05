@@ -1,0 +1,43 @@
+// =====================================================================================
+// OPTIONAL STRETCH - DAX USER-DEFINED FUNCTIONS (UDF)
+//
+// [Population] and [GDP (USD)] in 08_measures_markets.dax are the same 15 lines with a
+// different indicator code. A UDF removes that duplication.
+//
+// Availability: UDFs shipped as a preview in 2025; Microsoft's DAX reference lists them as
+// generally available from the June 2026 release (compatibility level 1702+). If your
+// Desktop build still shows them under File > Options > Preview features, enable them there.
+// Syntax reference: https://learn.microsoft.com/dax/best-practices/dax-user-defined-functions
+//
+// HOW: paste into DAX query view > Run > "Update model with changes" (adds the function).
+// Then change the two measures to:
+//     Population = LatestIndicatorValue ( "SP.POP.TOTL" )
+//     GDP (USD)  = LatestIndicatorValue ( "NY.GDP.MKTP.CD" )
+// =====================================================================================
+
+DEFINE
+    FUNCTION LatestIndicatorValue = ( indicatorCode : STRING ) =>
+        VAR _ContextYear = MAX ( 'Date'[Year] )
+        RETURN
+            SUMX (
+                VALUES ( 'Country'[Country ISO3] ),
+                VAR _LatestYear =
+                    CALCULATE (
+                        MAX ( 'Country Indicator'[Year] ),
+                        'Country Indicator'[Indicator Code] = indicatorCode,
+                        'Country Indicator'[Year] <= _ContextYear
+                    )
+                RETURN
+                    CALCULATE (
+                        SUM ( 'Country Indicator'[Value] ),
+                        'Country Indicator'[Indicator Code] = indicatorCode,
+                        'Country Indicator'[Year] = _LatestYear
+                    )
+            )
+
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Country'[Market],
+    "Population (UDF)", LatestIndicatorValue ( "SP.POP.TOTL" ),
+    "Population (measure)", [Population]
+)

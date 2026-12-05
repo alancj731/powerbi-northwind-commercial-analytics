@@ -1,0 +1,30 @@
+table 'Product Ranking Axis'
+	lineageTag: bb551b4c-3d12-41fd-b24b-9a490e01c322
+
+	column 'Product Name'
+		lineageTag: 906180d6-a298-4ed1-88fd-bcfbf56f613e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Product Name]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		lineageTag: f61c3bc0-21cb-4bec-bae6-c140857baf37
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Category]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Product Ranking Axis' = calculated
+		mode: import
+		source =
+				
+				UNION (
+				    SELECTCOLUMNS ( 'Product', "Product Name", 'Product'[Product Name], "Category", 'Product'[Category] ),
+				    ROW ( "Product Name", "Others", "Category", "Others" )
+				)
+
+	annotation PBI_Id = c3aeba3297a44abc8dd64a8906dbcda8
+

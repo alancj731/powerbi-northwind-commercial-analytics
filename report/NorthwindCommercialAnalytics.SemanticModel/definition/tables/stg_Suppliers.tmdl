@@ -1,0 +1,51 @@
+table stg_Suppliers
+	lineageTag: a3ed9870-578b-403a-9d0d-8b9acb64e1dc
+
+	column 'Supplier ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 6e1ccf7e-7bd9-4ee5-a4a2-d4969bb86b35
+		summarizeBy: count
+		sourceColumn: Supplier ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Supplier
+		dataType: string
+		lineageTag: bc67b093-059f-4fe7-abde-20f8bd2d9ce9
+		summarizeBy: none
+		sourceColumn: Supplier
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Supplier Country'
+		dataType: string
+		lineageTag: 9051adf7-027d-4859-9977-1c5ee340cda5
+		summarizeBy: none
+		sourceColumn: Supplier Country
+
+		annotation SummarizationSetBy = Automatic
+
+	partition stg_Suppliers = m
+		mode: import
+		queryGroup: '03 Staging'
+		source =
+				// Query name : stg_Suppliers          Group: 03 Staging             Load: OFF
+				let
+				    Source = src_Northwind{[Name = "Suppliers", Signature = "table"]}[Data],
+				    SelectedColumns = Table.SelectColumns(Source, {"SupplierID", "CompanyName", "Country"}),
+				    Renamed = Table.RenameColumns(
+				        SelectedColumns,
+				        {{"SupplierID", "Supplier ID"}, {"CompanyName", "Supplier"}, {"Country", "Supplier Country"}}
+				    ),
+				    Typed = Table.TransformColumnTypes(
+				        Renamed,
+				        {{"Supplier ID", Int64.Type}, {"Supplier", type text}, {"Supplier Country", type text}}
+				    )
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

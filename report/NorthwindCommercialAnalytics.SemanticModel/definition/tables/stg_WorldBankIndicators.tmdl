@@ -1,0 +1,65 @@
+table stg_WorldBankIndicators
+	lineageTag: 406ebd23-45cc-487a-8f21-4027273baf64
+
+	column 'Country ISO3'
+		dataType: string
+		lineageTag: 335e749c-6594-4bc4-90d2-7db3d028e6a5
+		summarizeBy: none
+		sourceColumn: Country ISO3
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: a82d4880-efbb-4a18-95cb-bc05deb5c3fa
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Indicator Code'
+		dataType: string
+		lineageTag: 7a8a4968-92cc-493f-9309-0f848068519a
+		summarizeBy: none
+		sourceColumn: Indicator Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Indicator Name'
+		dataType: string
+		lineageTag: 66c2ed3a-a339-4199-b186-36df0510a43e
+		summarizeBy: none
+		sourceColumn: Indicator Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value
+		dataType: double
+		lineageTag: 4d92b3f9-1d26-4894-9fa0-d76cf611efdd
+		summarizeBy: sum
+		sourceColumn: Value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition stg_WorldBankIndicators = m
+		mode: import
+		queryGroup: '03 Staging'
+		source =
+				// Query name : stg_WorldBankIndicators Group: 03 Staging            Load: OFF
+				// The API calls live in their own query on purpose. "Country Indicator" then only REFERENCES
+				// this query and the Country query - a query that both calls a web source AND references
+				// another query is what triggers the Formula.Firewall error.
+				let
+				    Indicators = {"SP.POP.TOTL", "NY.GDP.MKTP.CD"},   // population, GDP (current US$)
+				    PerIndicator = List.Transform(Indicators, each fnGetWorldBankIndicator(_)),
+				    Combined = Table.Combine(PerIndicator)
+				in
+				    Combined
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

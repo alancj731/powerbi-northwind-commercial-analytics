@@ -1,0 +1,36 @@
+table 'Last Refresh'
+	isHidden
+	lineageTag: 0a609c5c-b35f-4dc4-8778-45f08a37d090
+
+	column 'Last Refresh (UTC)'
+		dataType: dateTime
+		isHidden
+		formatString: General Date
+		lineageTag: 08633e11-2b3d-456c-a96d-3d73fb1112fe
+		summarizeBy: none
+		sourceColumn: Last Refresh (UTC)
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Last Refresh' = m
+		mode: import
+		queryGroup: '04 Dimensions'
+		source =
+				// Query name : Last Refresh           Group: 04 Dimensions          Load: ON  (hide the table)
+				// One-row table stamped at refresh time -> "Data refreshed ..." label on every page.
+				let
+				    Source = #table(
+				        type table [#"Last Refresh (UTC)" = datetime],
+				        {{DateTimeZone.RemoveZone(DateTimeZone.UtcNow())}}
+				    )
+				in
+				    Source
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

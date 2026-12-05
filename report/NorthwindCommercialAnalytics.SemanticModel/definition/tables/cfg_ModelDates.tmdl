@@ -1,0 +1,41 @@
+table cfg_ModelDates
+	lineageTag: 6b9b1172-22ef-46a7-ab49-39b10ff237b5
+
+	column Name
+		dataType: string
+		lineageTag: 2147e708-6d2b-4205-bfb2-04ac6b47efca
+		summarizeBy: none
+		sourceColumn: Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value
+		dataType: string
+		lineageTag: f9dd0855-b412-4806-984a-5353f6606fa9
+		summarizeBy: none
+		sourceColumn: Value
+
+		annotation SummarizationSetBy = Automatic
+
+	partition cfg_ModelDates = m
+		mode: import
+		queryGroup: '00 Parameters'
+		source =
+				// Query name : cfg_ModelDates         Group: 00 Parameters          Load: OFF
+				// A record (not a table) holding the model calendar boundaries.
+				// Built ONLY from parameters - never from data - so no query has to read Northwind to know the
+				// date range. That keeps the Frankfurter call free of cross-source dependencies (no Formula.Firewall).
+				let
+				    NorthwindFirstYear = 1996,
+				    NorthwindLastYear = 1998,
+				    Result = [
+				        CalendarStart = #date(NorthwindFirstYear + pYearOffset, 1, 1),
+				        CalendarEnd = #date(NorthwindLastYear + pYearOffset, 12, 31)
+				    ]
+				in
+				    Result
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Record
+

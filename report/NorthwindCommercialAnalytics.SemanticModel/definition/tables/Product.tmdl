@@ -1,0 +1,169 @@
+table Product
+	lineageTag: 3eded5ff-1f69-4b16-81ba-1a1aae967b03
+
+	column 'Product ID'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0c6019c2-efe1-41bf-b8a9-0fc53a00f421
+		summarizeBy: none
+		sourceColumn: Product ID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Name'
+		dataType: string
+		lineageTag: be3dfe77-33b7-41a0-83d8-611860d62180
+		summarizeBy: none
+		sourceColumn: Product Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Category ID'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1f4de470-67e6-4fc5-bd3b-c2f2fa4d1cea
+		summarizeBy: none
+		sourceColumn: Category ID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Quantity Per Unit'
+		dataType: string
+		lineageTag: 406c1094-c6d0-4717-9e1b-72cf13054612
+		summarizeBy: none
+		sourceColumn: Quantity Per Unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'List Price'
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: f97a811c-bb93-430e-87d0-e69b4262534e
+		summarizeBy: none
+		sourceColumn: List Price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column 'Units In Stock'
+		dataType: int64
+		formatString: 0
+		lineageTag: ba124521-24d7-447a-8256-a6b94929a4c4
+		summarizeBy: none
+		sourceColumn: Units In Stock
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Units On Order'
+		dataType: int64
+		formatString: 0
+		lineageTag: 9d461618-12f6-4608-abcb-6fcecf62ffc1
+		summarizeBy: none
+		sourceColumn: Units On Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Reorder Level'
+		dataType: int64
+		formatString: 0
+		lineageTag: 5fddec6d-bc1e-4e17-ba96-ec928c62e1f8
+		summarizeBy: none
+		sourceColumn: Reorder Level
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: c1121777-dfab-41d4-87cc-a7b7078b033b
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Category Description'
+		dataType: string
+		lineageTag: 94ff80ad-a8ab-44a2-a41a-89c986fd2898
+		summarizeBy: none
+		sourceColumn: Category Description
+
+		annotation SummarizationSetBy = Automatic
+
+	column Supplier
+		dataType: string
+		lineageTag: a2bf074c-f4cb-4775-aeca-0036dce9f011
+		summarizeBy: none
+		sourceColumn: Supplier
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Supplier Country'
+		dataType: string
+		lineageTag: 17c046e2-89a7-4909-b5ae-8669446f66c9
+		summarizeBy: none
+		sourceColumn: Supplier Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Status'
+		dataType: string
+		lineageTag: 02474c46-9ca3-421f-8163-5a59ee401de4
+		summarizeBy: none
+		sourceColumn: Product Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Stock Status'
+		dataType: string
+		lineageTag: 5e24f45f-be0f-4c43-8756-4bf199cef9cb
+		summarizeBy: none
+		sourceColumn: Stock Status
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'Category Hierarchy'
+		lineageTag: 3dda3c91-c36a-436c-8952-5997e749734d
+
+		level Category
+			lineageTag: 679c1a2e-2201-4ff2-bd7d-cb1d1454528a
+			column: Category
+
+		level 'Product Name'
+			lineageTag: 0ca987b9-3cbb-46f7-90e0-2f719ccfb8f6
+			column: 'Product Name'
+
+	partition Product = m
+		mode: import
+		queryGroup: '04 Dimensions'
+		source =
+				// Query name : Product                Group: 04 Dimensions          Load: ON
+				// Star-schema dimension: category and supplier are denormalised into the product row.
+				let
+				    WithCategory = Table.NestedJoin(stg_Products, {"Category ID"}, stg_Categories, {"Category ID"}, "Cat", JoinKind.LeftOuter),
+				    ExpandedCategory = Table.ExpandTableColumn(WithCategory, "Cat", {"Category", "Category Description"}),
+				    WithSupplier = Table.NestedJoin(ExpandedCategory, {"Supplier ID"}, stg_Suppliers, {"Supplier ID"}, "Sup", JoinKind.LeftOuter),
+				    ExpandedSupplier = Table.ExpandTableColumn(WithSupplier, "Sup", {"Supplier", "Supplier Country"}),
+				    WithStatus = Table.AddColumn(ExpandedSupplier, "Product Status", each if [Discontinued] then "Discontinued" else "Active", type text),
+				    WithStock = Table.AddColumn(
+				        WithStatus,
+				        "Stock Status",
+				        each
+				            if [Units In Stock] = 0 then "Out of Stock"
+				            else if [Units In Stock] <= [Reorder Level] then "Reorder"
+				            else "In Stock",
+				        type text
+				    ),
+				    Removed = Table.RemoveColumns(WithStock, {"Discontinued", "Supplier ID"})
+				in
+				    Removed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

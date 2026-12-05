@@ -1,0 +1,51 @@
+table 'Metric Selector'
+	lineageTag: 1415f99a-ab88-4573-b085-93180aa2019e
+
+	column 'Metric Selector'
+		lineageTag: a38e2549-038a-4836-8788-996b6d80078a
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Metric Selector Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Metric Selector Fields'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Metric Selector Fields'
+		isHidden
+		lineageTag: cc20870f-4cfd-4c2b-b6c8-2b621d732ac7
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Metric Selector Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Metric Selector Order'
+		isHidden
+		formatString: 0
+		lineageTag: 634fe97d-3005-445d-8e39-f65376ee2fb2
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Metric Selector' = calculated
+		mode: import
+		source =
+				{
+				    ("Sales", NAMEOF('_Measures'[Sales Amount]), 0),
+				    ("Orders", NAMEOF('_Measures'[Orders]), 1),
+				    ("Active Customers", NAMEOF('_Measures'[Active Customers]), 2),
+				    ("Avg Order Value", NAMEOF('_Measures'[Avg Order Value]), 3),
+				    ("Quantity", NAMEOF('_Measures'[Quantity]), 4)
+				}
+
+	annotation PBI_Id = 3ed2d6af867b4213b15c811937d2ffb8
+

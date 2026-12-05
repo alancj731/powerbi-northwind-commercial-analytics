@@ -1,0 +1,142 @@
+table stg_Orders
+	lineageTag: 7580e6be-4050-4a34-9e1d-6ead872d6e92
+
+	column 'Order ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 0a947fbe-d9db-424c-9403-d033c3fee80c
+		summarizeBy: count
+		sourceColumn: Order ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer ID'
+		dataType: string
+		lineageTag: 503e3ee5-2369-4ba0-b66e-369b1f5e3fc7
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Employee ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: a78781d0-9e72-4fdb-9742-2c3c35b358aa
+		summarizeBy: count
+		sourceColumn: Employee ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: d6a7cddb-046b-4b2e-a7e3-4329e4b82812
+		summarizeBy: none
+		sourceColumn: Order Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Required Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 3253aca9-9d52-440c-b64b-6abeadb6f9fe
+		summarizeBy: none
+		sourceColumn: Required Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Ship Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 9eeaab2b-fa66-4292-9824-4783a4d1febc
+		summarizeBy: none
+		sourceColumn: Ship Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Shipper ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 5544f2a4-3025-4841-9737-4942aa3fd746
+		summarizeBy: count
+		sourceColumn: Shipper ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Freight
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 2363ffd9-1376-474a-a895-4c8a26fa6854
+		summarizeBy: sum
+		sourceColumn: Freight
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column 'Ship City'
+		dataType: string
+		lineageTag: 79be3c2b-2784-43aa-9f48-8e22a5057d25
+		summarizeBy: none
+		sourceColumn: Ship City
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Ship Country'
+		dataType: string
+		lineageTag: c6752c79-560e-4a31-8d39-2d34ad2d8029
+		summarizeBy: none
+		sourceColumn: Ship Country
+
+		annotation SummarizationSetBy = Automatic
+
+	partition stg_Orders = m
+		mode: import
+		queryGroup: '03 Staging'
+		source =
+				// Query name : stg_Orders             Group: 03 Staging             Load: OFF
+				// Order headers. Column selection happens first so it folds into the OData request ($select).
+				// Right-click the "SelectedColumns" step: folding indicators / Query diagnostics show the $select URL.
+				let
+				    Source = src_Northwind{[Name = "Orders", Signature = "table"]}[Data],
+				    SelectedColumns = Table.SelectColumns(
+				        Source,
+				        {"OrderID", "CustomerID", "EmployeeID", "OrderDate", "RequiredDate", "ShippedDate", "ShipVia", "Freight", "ShipCity", "ShipCountry"}
+				    ),
+				    ShiftedDates = Table.TransformColumns(
+				        SelectedColumns,
+				        {
+				            {"OrderDate", each fnShiftDate(_, pYearOffset), type date},
+				            {"RequiredDate", each fnShiftDate(_, pYearOffset), type date},
+				            {"ShippedDate", each fnShiftDate(_, pYearOffset), type nullable date}
+				        }
+				    ),
+				    Renamed = Table.RenameColumns(
+				        ShiftedDates,
+				        {
+				            {"OrderID", "Order ID"}, {"CustomerID", "Customer ID"}, {"EmployeeID", "Employee ID"},
+				            {"OrderDate", "Order Date"}, {"RequiredDate", "Required Date"}, {"ShippedDate", "Ship Date"},
+				            {"ShipVia", "Shipper ID"}, {"ShipCity", "Ship City"}, {"ShipCountry", "Ship Country"}
+				        }
+				    ),
+				    Typed = Table.TransformColumnTypes(
+				        Renamed,
+				        {
+				            {"Order ID", Int64.Type}, {"Customer ID", type text}, {"Employee ID", Int64.Type},
+				            {"Shipper ID", Int64.Type}, {"Freight", Currency.Type},
+				            {"Ship City", type text}, {"Ship Country", type text}
+				        }
+				    )
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

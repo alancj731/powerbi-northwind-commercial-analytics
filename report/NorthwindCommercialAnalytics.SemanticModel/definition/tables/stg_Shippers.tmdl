@@ -1,0 +1,37 @@
+table stg_Shippers
+	lineageTag: e90df75c-3aa8-46a8-a96f-6b40ee6ed1d8
+
+	column 'Shipper ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 4268a09e-1be3-46ec-9da3-c53427e55852
+		summarizeBy: count
+		sourceColumn: Shipper ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Shipper
+		dataType: string
+		lineageTag: f7a21baa-0afa-48fb-bf4d-3528ed8b1e23
+		summarizeBy: none
+		sourceColumn: Shipper
+
+		annotation SummarizationSetBy = Automatic
+
+	partition stg_Shippers = m
+		mode: import
+		queryGroup: '03 Staging'
+		source =
+				// Query name : stg_Shippers           Group: 03 Staging             Load: OFF
+				let
+				    Source = src_Northwind{[Name = "Shippers", Signature = "table"]}[Data],
+				    SelectedColumns = Table.SelectColumns(Source, {"ShipperID", "CompanyName"}),
+				    Renamed = Table.RenameColumns(SelectedColumns, {{"ShipperID", "Shipper ID"}, {"CompanyName", "Shipper"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"Shipper ID", Int64.Type}, {"Shipper", type text}})
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

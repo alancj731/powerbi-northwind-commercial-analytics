@@ -1,0 +1,77 @@
+table stg_OrderDetails
+	lineageTag: 802f656d-7c7f-4746-881e-0695d36ddbe5
+
+	column 'Order ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: a475e4d2-2ff1-4364-9261-6d388ebe6a44
+		summarizeBy: count
+		sourceColumn: Order ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: e6be9f27-d558-428b-9a63-9a5d99e500ee
+		summarizeBy: count
+		sourceColumn: Product ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Unit Price'
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: d9281b4f-faca-489e-95f1-6566e9288ef8
+		summarizeBy: sum
+		sourceColumn: Unit Price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column Quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: 62cda8dd-8a1a-4030-b22d-b7c05bb2ed3a
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column Discount
+		dataType: double
+		lineageTag: 4ad7c3bf-cbb2-4597-8960-6ac5f8821f9a
+		summarizeBy: sum
+		sourceColumn: Discount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition stg_OrderDetails = m
+		mode: import
+		queryGroup: '03 Staging'
+		source =
+				// Query name : stg_OrderDetails       Group: 03 Staging             Load: OFF
+				let
+				    Source = src_Northwind{[Name = "Order_Details", Signature = "table"]}[Data],
+				    SelectedColumns = Table.SelectColumns(Source, {"OrderID", "ProductID", "UnitPrice", "Quantity", "Discount"}),
+				    Renamed = Table.RenameColumns(
+				        SelectedColumns,
+				        {{"OrderID", "Order ID"}, {"ProductID", "Product ID"}, {"UnitPrice", "Unit Price"}}
+				    ),
+				    // Discount is stored as a single-precision float in Northwind (0.15 -> 0.150000006).
+				    // Rounding to 2 decimals removes the float noise before it reaches the model.
+				    CleanDiscount = Table.TransformColumns(Renamed, {{"Discount", each Number.Round(_, 2), Percentage.Type}}),
+				    Typed = Table.TransformColumnTypes(
+				        CleanDiscount,
+				        {{"Order ID", Int64.Type}, {"Product ID", Int64.Type}, {"Unit Price", Currency.Type}, {"Quantity", Int64.Type}}
+				    )
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

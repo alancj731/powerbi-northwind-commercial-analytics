@@ -1,0 +1,66 @@
+table stg_ProductCosts
+	lineageTag: 7aa7ecf4-656f-49d0-8b1f-9333b0e2c646
+
+	column 'Product ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: bdd48036-4d2d-4833-90d5-24f5c16510b3
+		summarizeBy: count
+		sourceColumn: Product ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Standard Unit Cost'
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 35548543-72d7-4bf5-84c2-827816a6ec7d
+		summarizeBy: sum
+		sourceColumn: Standard Unit Cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column 'Cost Ratio of List Price'
+		dataType: double
+		lineageTag: 0e4e8229-6a66-4bce-9fa1-042eaf7e4aae
+		summarizeBy: sum
+		sourceColumn: Cost Ratio of List Price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition stg_ProductCosts = m
+		mode: import
+		queryGroup: '03 Staging'
+		source =
+				// Query name : stg_ProductCosts       Group: 03 Staging             Load: OFF
+				// Synthetic standard costs (see scripts/generate_synthetic_data.py).
+				// The "en-US" culture argument matters: on a VM with e.g. a French or German locale,
+				// "9.66" would otherwise be read as 966 or fail.
+				let
+				    Source = fnGetRepoCsv("product_costs.csv"),
+				    Typed = Table.TransformColumnTypes(
+				        Source,
+				        {
+				            {"ProductID", Int64.Type}, {"ProductName", type text},
+				            {"StandardUnitCostUSD", Currency.Type}, {"CostRatioOfListPrice", type number}
+				        },
+				        "en-US"
+				    ),
+				    Renamed = Table.RenameColumns(
+				        Typed,
+				        {
+				            {"ProductID", "Product ID"}, {"StandardUnitCostUSD", "Standard Unit Cost"},
+				            {"CostRatioOfListPrice", "Cost Ratio of List Price"}
+				        }
+				    ),
+				    Removed = Table.RemoveColumns(Renamed, {"ProductName"})
+				in
+				    Removed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,69 @@
+table stg_SalesTargets
+	lineageTag: 2b77fcb3-8556-4339-84da-5e40a0b334f4
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ff02770e-de6e-41e3-b57e-86ef9833ec4d
+		summarizeBy: none
+		sourceColumn: Month Start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Employee ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 14cf0a4f-10e8-417b-8035-dc535da1f8e7
+		summarizeBy: count
+		sourceColumn: Employee ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Category ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 0ab503ed-841b-43cf-a3a7-09747fc58e47
+		summarizeBy: count
+		sourceColumn: Category ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Target Amount'
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 31cce27c-abb4-4e33-8a60-8d870d7a8b11
+		summarizeBy: sum
+		sourceColumn: Target Amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	partition stg_SalesTargets = m
+		mode: import
+		queryGroup: '03 Staging'
+		source =
+				// Query name : stg_SalesTargets       Group: 03 Staging             Load: OFF
+				// Synthetic monthly targets in the ORIGINAL Northwind calendar, shifted with the same
+				// parameter as the orders - change pYearOffset once and everything stays aligned.
+				let
+				    Source = fnGetRepoCsv("sales_targets.csv"),
+				    Typed = Table.TransformColumnTypes(
+				        Source,
+				        {{"MonthStart", type date}, {"EmployeeID", Int64.Type}, {"CategoryID", Int64.Type}, {"TargetAmountUSD", Currency.Type}},
+				        "en-US"
+				    ),
+				    Shifted = Table.TransformColumns(Typed, {{"MonthStart", each fnShiftDate(_, pYearOffset), type date}}),
+				    Renamed = Table.RenameColumns(
+				        Shifted,
+				        {{"MonthStart", "Month Start"}, {"EmployeeID", "Employee ID"}, {"CategoryID", "Category ID"}, {"TargetAmountUSD", "Target Amount"}}
+				    )
+				in
+				    Renamed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

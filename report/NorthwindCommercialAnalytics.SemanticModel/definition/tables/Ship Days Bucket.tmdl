@@ -1,0 +1,59 @@
+table 'Ship Days Bucket'
+	lineageTag: 2f9fd0d8-0e84-4da4-9ce4-73f6169ee7dc
+
+	column Bucket
+		lineageTag: 7380831d-a90e-472c-8be1-8ebb84042ae5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Bucket]
+		sortByColumn: 'Bucket Order'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Min Days'
+		formatString: 0
+		lineageTag: 9ba6f656-d3b5-48d9-9cb0-a284a5d400d0
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Min Days]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Max Days'
+		formatString: 0
+		lineageTag: 7940faff-a980-45b3-9a28-8db603bc7c7c
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Max Days]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Bucket Order'
+		formatString: 0
+		lineageTag: d70328eb-6915-43d9-b00a-948501c1efda
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Bucket Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Ship Days Bucket' = calculated
+		mode: import
+		source =
+				
+				DATATABLE (
+				    "Bucket", STRING,
+				    "Min Days", INTEGER,
+				    "Max Days", INTEGER,
+				    "Bucket Order", INTEGER,
+				    {
+				        { "0-3 days", 0, 3, 1 },
+				        { "4-7 days", 4, 7, 2 },
+				        { "8-14 days", 8, 14, 3 },
+				        { "15-21 days", 15, 21, 4 },
+				        { "22+ days", 22, 999, 5 }
+				    }
+				)
+
+	annotation PBI_Id = aa68ab185c1541e2989c8e82eddc4e9c
+

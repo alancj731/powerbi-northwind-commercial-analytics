@@ -1,0 +1,100 @@
+table stg_Customers
+	lineageTag: b141e1d6-4c70-4951-936d-114b775018fa
+
+	column 'Customer ID'
+		dataType: string
+		lineageTag: 8f03c0f5-2a2b-4974-a24a-648c04e510de
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer Name'
+		dataType: string
+		lineageTag: 723a6a50-3774-473f-8a3b-a8d51cd50028
+		summarizeBy: none
+		sourceColumn: Customer Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Contact Name'
+		dataType: string
+		lineageTag: a0cace90-47b0-4458-8850-1d8ddc680e85
+		summarizeBy: none
+		sourceColumn: Contact Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Contact Title'
+		dataType: string
+		lineageTag: 7f03cb3e-acb8-4990-ad90-0dbb4c6d9a22
+		summarizeBy: none
+		sourceColumn: Contact Title
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: 47c3861e-7692-415c-a356-29488abf50c5
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column State/Region
+		dataType: string
+		lineageTag: 04903b84-f872-4b08-86d9-0319a072ab9d
+		summarizeBy: none
+		sourceColumn: State/Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: cbd4a027-bb79-40ce-bbbd-a89bca659884
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Phone
+		dataType: string
+		lineageTag: 2dba125b-4ea9-4717-b653-55ae7f78e3aa
+		summarizeBy: none
+		sourceColumn: Phone
+
+		annotation SummarizationSetBy = Automatic
+
+	partition stg_Customers = m
+		mode: import
+		queryGroup: '03 Staging'
+		source =
+				// Query name : stg_Customers          Group: 03 Staging             Load: OFF
+				let
+				    Source = src_Northwind{[Name = "Customers", Signature = "table"]}[Data],
+				    SelectedColumns = Table.SelectColumns(
+				        Source,
+				        {"CustomerID", "CompanyName", "ContactName", "ContactTitle", "City", "Region", "Country", "Phone"}
+				    ),
+				    Renamed = Table.RenameColumns(
+				        SelectedColumns,
+				        {
+				            {"CustomerID", "Customer ID"}, {"CompanyName", "Customer Name"}, {"ContactName", "Contact Name"},
+				            {"ContactTitle", "Contact Title"}, {"Region", "State/Region"}
+				        }
+				    ),
+				    Trimmed = Table.TransformColumns(Renamed, {{"Customer Name", Text.Trim, type text}, {"City", Text.Trim, type text}}),
+				    Typed = Table.TransformColumnTypes(
+				        Trimmed,
+				        {
+				            {"Customer ID", type text}, {"Contact Name", type text}, {"Contact Title", type text},
+				            {"State/Region", type text}, {"Country", type text}, {"Phone", type text}
+				        }
+				    )
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

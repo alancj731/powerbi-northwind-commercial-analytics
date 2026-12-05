@@ -1,0 +1,50 @@
+table stg_FxRates
+	lineageTag: 6e4f6299-747f-40e6-8d79-effd090b52cd
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 93796a6c-9442-4a30-a9cd-7e54acb17e9b
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Currency Code'
+		dataType: string
+		lineageTag: ccefe6bf-7ffc-450b-9d33-7884f3c96cff
+		summarizeBy: none
+		sourceColumn: Currency Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Rate
+		dataType: double
+		lineageTag: 3c04b4e0-028c-4396-b6a4-97a73e47d5ee
+		summarizeBy: sum
+		sourceColumn: Rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition stg_FxRates = m
+		mode: import
+		queryGroup: '03 Staging'
+		source =
+				// Query name : stg_FxRates            Group: 03 Staging             Load: OFF
+				// Raw business-day FX rates for the whole model calendar (capped at today).
+				let
+				    StartDate = cfg_ModelDates[CalendarStart],
+				    Today = Date.From(DateTimeZone.RemoveZone(DateTimeZone.UtcNow())),
+				    EndDate = List.Min({cfg_ModelDates[CalendarEnd], Today}),
+				    Rates = fnGetFxRates(StartDate, EndDate, pReportingCurrencies)
+				in
+				    Rates
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

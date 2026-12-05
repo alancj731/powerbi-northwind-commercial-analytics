@@ -1,0 +1,44 @@
+table src_Northwind
+	lineageTag: 7d659b4d-8a9d-40ed-bce3-623c6504e6fe
+
+	column Name
+		dataType: string
+		lineageTag: f57a7fc1-2199-45f7-81b7-9edd49905086
+		summarizeBy: none
+		sourceColumn: Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Data
+		dataType: string
+		lineageTag: a7890a77-7490-46fa-bf98-5dcce1a8b1bf
+		summarizeBy: none
+		sourceColumn: Data
+
+		annotation SummarizationSetBy = Automatic
+
+	column Signature
+		dataType: string
+		lineageTag: a68ec94e-ccb9-498d-a547-0377675af248
+		summarizeBy: none
+		sourceColumn: Signature
+
+		annotation SummarizationSetBy = Automatic
+
+	partition src_Northwind = m
+		mode: import
+		queryGroup: '02 Sources'
+		source =
+				// Query name : src_Northwind          Group: 02 Sources             Load: OFF
+				// The OData navigation table. Every Northwind staging query references this ONE query,
+				// so the service shows a single data source and credentials are set once.
+				// Implementation = "2.0" is the newer, faster OData connector implementation.
+				let
+				    Source = OData.Feed(pNorthwindUrl, null, [Implementation = "2.0"])
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

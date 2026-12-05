@@ -1,0 +1,121 @@
+table stg_WorldBankCountries
+	lineageTag: 9542efa9-e3b2-415e-91d3-22211673d38a
+
+	column 'Country ISO3'
+		dataType: string
+		lineageTag: 64ffb082-4b51-4a79-8df1-232c54c5018c
+		summarizeBy: none
+		sourceColumn: Country ISO3
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Country ISO2'
+		dataType: string
+		lineageTag: 2f84cf0f-cf89-421c-95d3-a9d44cdd3f0a
+		summarizeBy: none
+		sourceColumn: Country ISO2
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Country Name (World Bank)'
+		dataType: string
+		lineageTag: 6a6aaefd-5328-4400-a5f5-2ed89d384b45
+		summarizeBy: none
+		sourceColumn: Country Name (World Bank)
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'World Bank Region'
+		dataType: string
+		lineageTag: 660829d7-496c-48e4-b5c2-f322f9021a3a
+		summarizeBy: none
+		sourceColumn: World Bank Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Income Level'
+		dataType: string
+		lineageTag: ef01e686-cd07-4cd3-ab12-70874151f575
+		summarizeBy: none
+		sourceColumn: Income Level
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Capital City'
+		dataType: string
+		lineageTag: 17d4fda7-d01f-4dcc-aee4-8c1b0dcd6408
+		summarizeBy: none
+		sourceColumn: Capital City
+
+		annotation SummarizationSetBy = Automatic
+
+	column Latitude
+		dataType: double
+		lineageTag: dfc130c4-e4bd-4237-a142-dfbda0746cd3
+		summarizeBy: sum
+		sourceColumn: Latitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Longitude
+		dataType: double
+		lineageTag: e55d652d-5162-4a00-ae44-5a622814b241
+		summarizeBy: sum
+		sourceColumn: Longitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition stg_WorldBankCountries = m
+		mode: import
+		queryGroup: '03 Staging'
+		source =
+				// Query name : stg_WorldBankCountries Group: 03 Staging             Load: OFF
+				// Country metadata: ISO codes, region, income level, capital coordinates.
+				// Gotchas handled here:
+				//   * the region text has a trailing space ("Latin America & Caribbean ") -> Text.Trim
+				//   * coordinates arrive as TEXT -> Number.FromText with an explicit culture
+				//   * 79 rows are aggregates ("World", "Euro area", ...) -> filtered out
+				let
+				    Response = Web.Contents(
+				        "https://api.worldbank.org/v2/",
+				        [RelativePath = "country", Query = [format = "json", per_page = "400"], Timeout = #duration(0, 0, 5, 0)]
+				    ),
+				    Json = Json.Document(Response),
+				    Countries = Json{1},
+				    AsTable = Table.FromRecords(
+				        List.Transform(
+				            Countries,
+				            each [
+				                #"Country ISO3" = [id],
+				                #"Country ISO2" = [iso2Code],
+				                #"Country Name (World Bank)" = [name],
+				                #"World Bank Region" = Text.Trim([region][value]),
+				                #"Income Level" = Text.Trim([incomeLevel][value]),
+				                #"Capital City" = [capitalCity],
+				                Latitude = try Number.FromText([latitude], "en-US") otherwise null,
+				                Longitude = try Number.FromText([longitude], "en-US") otherwise null
+				            ]
+				        ),
+				        type table [
+				            #"Country ISO3" = text,
+				            #"Country ISO2" = text,
+				            #"Country Name (World Bank)" = text,
+				            #"World Bank Region" = text,
+				            #"Income Level" = text,
+				            #"Capital City" = text,
+				            Latitude = nullable number,
+				            Longitude = nullable number
+				        ]
+				    ),
+				    RealCountries = Table.SelectRows(AsTable, each [World Bank Region] <> "Aggregates")
+				in
+				    RealCountries
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

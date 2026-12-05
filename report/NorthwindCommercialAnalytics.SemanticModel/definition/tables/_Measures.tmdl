@@ -1,0 +1,1462 @@
+table _Measures
+	lineageTag: b7cbdc23-255c-4a5c-bec8-b1bf6b8a56f4
+
+	/// Currency code chosen in the Currency slicer (USD when none or many).
+	measure 'Selected Currency' = ```
+			
+			        SELECTEDVALUE ( 'Currency'[Currency Code], "USD" )
+			```
+		displayFolder: 00 Helpers
+		lineageTag: 21e6492a-2b87-4f72-b765-108ac7e20a05
+
+	/// USD -> selected currency rate for the date(s) in context.
+	measure 'FX Rate (Selected)' = ```
+			
+			        // Rate of the date(s) in context for the selected currency (1 for USD). Display/tooltip only.
+			        VAR _Currency = [Selected Currency]
+			        RETURN
+			            CALCULATE ( MAX ( 'FX Rate'[Rate] ), 'FX Rate'[Currency Code] = _Currency )
+			```
+		formatString: 0.0000
+		isHidden
+		displayFolder: 00 Helpers
+		lineageTag: 1af2d127-def3-48dd-85e7-c148ec09fc55
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Last order date visible to the current user.
+	measure 'Last Sale Date' = ```
+			
+			        // Last order date visible to the user (RLS still applies - REMOVEFILTERS can't bypass it).
+			        CALCULATE ( MAX ( Sales[Order Date] ), REMOVEFILTERS () )
+			```
+		formatString: yyyy-mm-dd
+		displayFolder: 00 Helpers
+		lineageTag: 3b4f565b-92ea-42c7-aee5-8e4baebfd918
+
+	/// Net sales after discounts, in the reporting currency (daily FX rate).
+	measure 'Sales Amount' = ```
+			
+			        VAR _Currency = [Selected Currency]
+			        RETURN
+			            IF (
+			                _Currency = "USD",
+			                SUM ( Sales[Net Amount] ),
+			                SUMX (
+			                    SUMMARIZE ( Sales, 'Date'[Date] ),
+			                    CALCULATE ( SUM ( Sales[Net Amount] ) ) * CALCULATE ( MAX ( 'FX Rate'[Rate] ), 'FX Rate'[Currency Code] = _Currency )
+			                )
+			            )
+			```
+		displayFolder: 01 Sales
+		lineageTag: f3e42752-08ef-4c0a-a621-c85129447219
+
+		formatStringDefinition = SELECTEDVALUE ( 'Currency'[Format String], "$#,0" )
+
+	/// Net sales in USD regardless of the currency slicer.
+	measure 'Sales Amount (USD)' = ```
+			
+			        // Currency-independent version (used for ranking / segmentation thresholds).
+			        SUM ( Sales[Net Amount] )
+			```
+		formatString: $#,0
+		displayFolder: 00 Helpers
+		lineageTag: e47a1dfa-7a3a-491e-a6e8-2ec72f6a9abf
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// Sales at list price before discounts.
+	measure 'Gross Amount' = ```
+			
+			        VAR _Currency = [Selected Currency]
+			        RETURN
+			            IF (
+			                _Currency = "USD",
+			                SUM ( Sales[Gross Amount] ),
+			                SUMX (
+			                    SUMMARIZE ( Sales, 'Date'[Date] ),
+			                    CALCULATE ( SUM ( Sales[Gross Amount] ) ) * CALCULATE ( MAX ( 'FX Rate'[Rate] ), 'FX Rate'[Currency Code] = _Currency )
+			                )
+			            )
+			```
+		displayFolder: 01 Sales
+		lineageTag: 05db06a3-8cc5-48c6-a20c-e7afe03ad9a0
+
+		formatStringDefinition = SELECTEDVALUE ( 'Currency'[Format String], "$#,0" )
+
+	/// Gross Amount - Sales Amount.
+	measure 'Discount Amount' = ```
+			
+			        [Gross Amount] - [Sales Amount]
+			```
+		formatString: #,0
+		displayFolder: 01 Sales
+		lineageTag: 43a1249b-6fbb-4d29-bf32-c3244acbad8c
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// Discount Amount / Gross Amount.
+	measure 'Discount %' = ```
+			
+			        DIVIDE ( [Discount Amount], [Gross Amount] )
+			```
+		formatString: 0.0%
+		displayFolder: 01 Sales
+		lineageTag: c75e13b5-40da-417c-871b-1d1cbede4413
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Units sold.
+	measure Quantity = ```
+			
+			        SUM ( Sales[Quantity] )
+			```
+		formatString: #,0
+		displayFolder: 01 Sales
+		lineageTag: 6df9585f-8351-456a-bdbe-a786c14f8784
+
+	/// Distinct orders.
+	measure Orders = ```
+			
+			        DISTINCTCOUNT ( Sales[Order ID] )
+			```
+		formatString: #,0
+		displayFolder: 01 Sales
+		lineageTag: fd1ed5a6-35d0-438d-9e9b-49252f57ba73
+
+		changedProperty = IsHidden
+
+	/// Order lines (rows of Sales).
+	measure 'Order Lines' = ```
+			
+			        COUNTROWS ( Sales )
+			```
+		formatString: #,0
+		displayFolder: 01 Sales
+		lineageTag: 481ae787-015e-4ad6-9057-673f0b0d9019
+
+	/// Sales Amount / Orders.
+	measure 'Avg Order Value' = ```
+			
+			        DIVIDE ( [Sales Amount], [Orders] )
+			```
+		displayFolder: 01 Sales
+		lineageTag: d4f838c1-5f35-4899-ba5a-44d258856c5a
+
+		formatStringDefinition = SELECTEDVALUE ( 'Currency'[Format String], "$#,0" )
+
+	/// Sales Amount / Quantity.
+	measure 'Avg Net Unit Price' = ```
+			
+			        DIVIDE ( [Sales Amount], [Quantity] )
+			```
+		formatString: #,0.00
+		displayFolder: 01 Sales
+		lineageTag: f96dde76-8250-4854-a27f-e974d5606b6f
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// Freight allocated to lines by value.
+	measure Freight = ```
+			
+			        VAR _Currency = [Selected Currency]
+			        RETURN
+			            IF (
+			                _Currency = "USD",
+			                SUM ( Sales[Freight Allocated] ),
+			                SUMX (
+			                    SUMMARIZE ( Sales, 'Date'[Date] ),
+			                    CALCULATE ( SUM ( Sales[Freight Allocated] ) ) * CALCULATE ( MAX ( 'FX Rate'[Rate] ), 'FX Rate'[Currency Code] = _Currency )
+			                )
+			            )
+			```
+		displayFolder: 01 Sales
+		lineageTag: 67543dc0-96db-4805-b48c-3a1f7ebcd7e5
+
+		formatStringDefinition = SELECTEDVALUE ( 'Currency'[Format String], "$#,0" )
+
+	/// Freight / Sales Amount.
+	measure 'Freight % of Sales' = ```
+			
+			        DIVIDE ( [Freight], [Sales Amount] )
+			```
+		formatString: 0.0%
+		displayFolder: 01 Sales
+		lineageTag: d6425890-6e56-45bc-9fba-ad0a922b36ad
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Sales Amount using the inactive Ship Date relationship.
+	measure 'Sales Amount by Ship Date' = ```
+			
+			        // Inactive relationship Sales[Ship Date] -> Date[Date], switched on for this measure only.
+			        CALCULATE ( [Sales Amount], USERELATIONSHIP ( Sales[Ship Date], 'Date'[Date] ) )
+			```
+		formatString: #,0
+		displayFolder: 01 Sales
+		lineageTag: e4b0c32a-77dd-4bb5-972d-c52bfc720a68
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// 3-month moving average (WINDOW). Needs Year Month on the axis.
+	measure 'Sales 3M Moving Avg' = ```
+			
+			        IF (
+			            ISINSCOPE ( 'Date'[Year Month] ),
+			            AVERAGEX (
+			                WINDOW (
+			                    -2, REL, 0, REL,
+			                    ALLSELECTED ( 'Date'[Year Month], 'Date'[Year Month Number] ),
+			                    ORDERBY ( 'Date'[Year Month Number], ASC )
+			                ),
+			                [Sales Amount]
+			            )
+			        )
+			```
+		formatString: #,0
+		displayFolder: 02 Time
+		lineageTag: 4ec7c6f8-f25b-41b7-8db5-721ef85e42cf
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// Running total over the selected months (WINDOW).
+	measure 'Sales Running Total' = ```
+			
+			        IF (
+			            ISINSCOPE ( 'Date'[Year Month] ),
+			            CALCULATE (
+			                [Sales Amount],
+			                WINDOW (
+			                    1, ABS, 0, REL,
+			                    ALLSELECTED ( 'Date'[Year Month], 'Date'[Year Month Number] ),
+			                    ORDERBY ( 'Date'[Year Month Number], ASC )
+			                )
+			            )
+			        )
+			```
+		formatString: #,0
+		displayFolder: 02 Time
+		lineageTag: fd22d5d7-a378-4610-90fe-fee01426552d
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	/// Month-over-month change (OFFSET).
+	measure 'Sales MoM %' = ```
+			
+			        IF (
+			            ISINSCOPE ( 'Date'[Year Month] ),
+			            VAR _Current = [Sales Amount]
+			            VAR _Previous =
+			                CALCULATE (
+			                    [Sales Amount],
+			                    OFFSET (
+			                        -1,
+			                        ALLSELECTED ( 'Date'[Year Month], 'Date'[Year Month Number] ),
+			                        ORDERBY ( 'Date'[Year Month Number], ASC )
+			                    )
+			                )
+			            RETURN
+			                DIVIDE ( _Current - _Previous, _Previous )
+			        )
+			```
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 02 Time
+		lineageTag: 9eb93927-fce6-4c50-a40f-25da341d8c81
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Prior-year sales via the Time Intelligence calculation group.
+	measure 'Sales PY' = ```
+			
+			        CALCULATE ( [Sales Amount], 'Time Intelligence'[Period] = "PY" )
+			```
+		displayFolder: 02 Time
+		lineageTag: 36ca6cac-4c3d-4be5-8ddd-e1f78e8815ea
+
+		formatStringDefinition = SELECTEDVALUE ( 'Currency'[Format String], "$#,0" )
+
+	/// Like-for-like change vs prior year.
+	measure 'Sales YoY Change' = ```
+			
+			        CALCULATE ( [Sales Amount], 'Time Intelligence'[Period] = "YoY Change" )
+			```
+		formatString: #,0
+		displayFolder: 02 Time
+		lineageTag: ad98e0ad-d035-4ced-bcef-69a216b7223e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Like-for-like % change vs prior year.
+	measure 'Sales YoY %' = ```
+			
+			        CALCULATE ( [Sales Amount], 'Time Intelligence'[Period] = "YoY %" )
+			```
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 02 Time
+		lineageTag: 66d01c2d-9261-44fd-9370-c30c6078d3b7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Calendar year-to-date sales.
+	measure 'Sales YTD' = ```
+			
+			        CALCULATE ( [Sales Amount], 'Time Intelligence'[Period] = "YTD" )
+			```
+		displayFolder: 02 Time
+		lineageTag: be74ccd0-c679-42fe-9673-432b752a06ca
+
+		formatStringDefinition = SELECTEDVALUE ( 'Currency'[Format String], "$#,0" )
+
+	/// Prior-year YTD, up to the same day.
+	measure 'Sales PY YTD' = ```
+			
+			        CALCULATE ( [Sales Amount], 'Time Intelligence'[Period] = "PY YTD" )
+			```
+		displayFolder: 02 Time
+		lineageTag: 73bdc185-1a26-44db-b138-f807b74965b7
+
+		formatStringDefinition = SELECTEDVALUE ( 'Currency'[Format String], "$#,0" )
+
+	/// Converted target without granularity guard - do not use in visuals.
+	measure 'Target Amount (Base)' = ```
+			
+			        // Converted at the rate of each target's month-start date. Hidden helper.
+			        VAR _Currency = [Selected Currency]
+			        RETURN
+			            IF (
+			                _Currency = "USD",
+			                SUM ( Targets[Target Amount] ),
+			                SUMX (
+			                    SUMMARIZE ( Targets, 'Date'[Date] ),
+			                    CALCULATE ( SUM ( Targets[Target Amount] ) )
+			                        * CALCULATE ( MAX ( 'FX Rate'[Rate] ), 'FX Rate'[Currency Code] = _Currency )
+			                )
+			            )
+			```
+		formatString: #,0
+		isHidden
+		displayFolder: 00 Helpers
+		lineageTag: 36d5b3c5-21a9-48cf-affa-d3f389fd1604
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Target; blank below month x category x employee grain.
+	measure 'Target Amount' = ```
+			
+			        VAR _VisibleProducts = COUNTROWS ( 'Product' )
+			        VAR _ProductsInVisibleCategories =
+			            CALCULATE ( COUNTROWS ( 'Product' ), REMOVEFILTERS ( 'Product' ), VALUES ( 'Product'[Category ID] ) )
+			        VAR _VisibleDays = COUNTROWS ( 'Date' )
+			        VAR _DaysInVisibleMonths =
+			            CALCULATE ( COUNTROWS ( 'Date' ), REMOVEFILTERS ( 'Date' ), VALUES ( 'Date'[Month Start] ) )
+			        VAR _HasForeignFilter =
+			            ISCROSSFILTERED ( 'Customer' ) || ISCROSSFILTERED ( 'Country' ) || ISCROSSFILTERED ( 'Shipper' )
+			        VAR _IsTargetGrain =
+			            _VisibleProducts = _ProductsInVisibleCategories
+			                && _VisibleDays = _DaysInVisibleMonths
+			                && NOT _HasForeignFilter
+			        RETURN
+			            IF (
+			                _IsTargetGrain,
+			                CALCULATE (
+			                    [Target Amount (Base)],
+			                    TREATAS ( VALUES ( 'Product'[Category ID] ), Targets[Category ID] )
+			                )
+			            )
+			```
+		displayFolder: 03 Targets
+		lineageTag: f383c0b4-d739-4fe3-ae6c-928554effd1a
+
+		formatStringDefinition = SELECTEDVALUE ( 'Currency'[Format String], "$#,0" )
+
+	/// Sales Amount - Target Amount.
+	measure 'Target Variance' = ```
+			
+			        VAR _Target = [Target Amount]
+			        RETURN
+			            IF ( NOT ISBLANK ( _Target ), [Sales Amount] - _Target )
+			```
+		displayFolder: 03 Targets
+		lineageTag: 3c9cd5e7-313e-4009-9bb2-342079d82b07
+
+		formatStringDefinition = SELECTEDVALUE ( 'Currency'[Format String], "$#,0" )
+
+	/// Sales Amount / Target Amount.
+	measure 'Target Attainment %' = ```
+			
+			        DIVIDE ( [Sales Amount], [Target Amount] )
+			```
+		formatString: 0.0%
+		displayFolder: 03 Targets
+		lineageTag: 1b358574-369e-4703-a5f9-2ed5085e3cc8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Icon + text status (never colour alone).
+	measure 'Target Attainment Status' = ```
+			
+			        // Text + icon for cards/tables - status is never shown by colour alone.
+			        VAR _Attainment = [Target Attainment %]
+			        RETURN
+			            SWITCH (
+			                TRUE (),
+			                ISBLANK ( _Attainment ), BLANK (),
+			                _Attainment >= 1, "▲ On target",
+			                _Attainment >= 0.9, "● Close (90-100%)",
+			                "▼ Below target"
+			            )
+			```
+		displayFolder: 03 Targets
+		lineageTag: 8a3b3bf5-43cd-4e40-bae6-7ac26911b5cb
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Customers with at least one order in the period.
+	measure 'Active Customers' = ```
+			
+			        DISTINCTCOUNT ( Sales[Customer ID] )
+			```
+		formatString: #,0
+		displayFolder: 04 Customers
+		lineageTag: 86834a1b-a075-4027-b664-66f8cb6c7a5b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Rows of the Customer dimension.
+	measure 'Customer Count' = ```
+			
+			        // Customers in the dimension (incl. those who never ordered) - for RFM segment charts.
+			        COUNTROWS ( 'Customer' )
+			```
+		formatString: #,0
+		displayFolder: 04 Customers
+		lineageTag: 55f46f26-9cdc-4896-a5ac-bf838c4a31b7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Customers whose first-ever order is in the period.
+	measure 'New Customers' = ```
+			
+			        // Customers whose FIRST-EVER order falls inside the selected period.
+			        VAR _PeriodStart = MIN ( 'Date'[Date] )
+			        VAR _PeriodEnd = MAX ( 'Date'[Date] )
+			        RETURN
+			            CALCULATE (
+			                [Active Customers],
+			                KEEPFILTERS ( 'Customer'[First Order Date] >= _PeriodStart ),
+			                KEEPFILTERS ( 'Customer'[First Order Date] <= _PeriodEnd )
+			            )
+			```
+		formatString: #,0
+		displayFolder: 04 Customers
+		lineageTag: 03220590-1c11-4581-8136-240190ea7db9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Active - New.
+	measure 'Returning Customers' = ```
+			
+			        [Active Customers] - [New Customers]
+			```
+		formatString: #,0
+		displayFolder: 04 Customers
+		lineageTag: 66293ac8-53c8-488a-b872-a7419b996362
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Share of sales from new customers.
+	measure 'New Customer Sales %' = ```
+			
+			        VAR _PeriodStart = MIN ( 'Date'[Date] )
+			        VAR _PeriodEnd = MAX ( 'Date'[Date] )
+			        VAR _NewCustomerSales =
+			            CALCULATE (
+			                [Sales Amount],
+			                KEEPFILTERS ( 'Customer'[First Order Date] >= _PeriodStart ),
+			                KEEPFILTERS ( 'Customer'[First Order Date] <= _PeriodEnd )
+			            )
+			        RETURN
+			            DIVIDE ( _NewCustomerSales, [Sales Amount] )
+			```
+		formatString: 0.0%
+		displayFolder: 04 Customers
+		lineageTag: 3352d942-c797-4cef-88b7-6eefd4c2f4e5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Sales Amount / Active Customers.
+	measure 'Sales per Customer' = ```
+			
+			        DIVIDE ( [Sales Amount], [Active Customers] )
+			```
+		formatString: #,0
+		displayFolder: 04 Customers
+		lineageTag: 76ccdbf1-2676-4fc7-8d53-c46bd998c6c2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Customers in the acquisition cohort.
+	measure 'Cohort Customers' = ```
+			
+			        CALCULATE ( COUNTROWS ( 'Customer' ), NOT ISBLANK ( 'Customer'[Cohort Month] ) )
+			```
+		formatString: #,0
+		displayFolder: 04 Customers
+		lineageTag: 874d2a86-bd86-487d-a356-05eb609e916a
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Cohort customers active N months after first order.
+	measure 'Cohort Active Customers' = ```
+			
+			        VAR _Offset = SELECTEDVALUE ( 'Cohort Offset'[Months Since First Order] )
+			        VAR _CohortMonth = SELECTEDVALUE ( 'Customer'[Cohort Month] )
+			        VAR _PeriodStart = EDATE ( _CohortMonth, _Offset )
+			        VAR _PeriodEnd = EOMONTH ( _PeriodStart, 0 )
+			        VAR _LastSale = [Last Sale Date]
+			        RETURN
+			            IF (
+			                NOT ISBLANK ( _CohortMonth ) && NOT ISBLANK ( _Offset ) && _PeriodStart <= _LastSale,
+			                // DATESBETWEEN on the marked date table replaces ANY date filter (slicers included)
+			                CALCULATE ( [Active Customers], DATESBETWEEN ( 'Date'[Date], _PeriodStart, _PeriodEnd ) ) + 0
+			            )
+			```
+		formatString: #,0
+		displayFolder: 04 Customers
+		lineageTag: af5af625-168a-4e5d-9ff1-1401b39190f3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Cohort Active / Cohort Customers.
+	measure 'Cohort Retention %' = ```
+			
+			        DIVIDE ( [Cohort Active Customers], [Cohort Customers] )
+			```
+		formatString: 0%
+		displayFolder: 04 Customers
+		lineageTag: 71f11980-4d57-4459-9961-ad8bebfd2d90
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Pareto curve.
+	measure 'Customer Cumulative Share %' = ```
+			
+			        // Pareto curve: share of sales from this customer and every customer that sold more.
+			        VAR _CurrentSales = [Sales Amount]
+			        VAR _AllCustomers =
+			            ADDCOLUMNS ( ALLSELECTED ( 'Customer'[Customer Name] ), "@Sales", [Sales Amount] )
+			        VAR _Cumulative = SUMX ( FILTER ( _AllCustomers, [@Sales] >= _CurrentSales ), [@Sales] )
+			        VAR _Total = SUMX ( _AllCustomers, [@Sales] )
+			        RETURN
+			            IF ( NOT ISBLANK ( _CurrentSales ), DIVIDE ( _Cumulative, _Total ) )
+			```
+		formatString: 0.0%
+		displayFolder: 04 Customers
+		lineageTag: 845dcdf3-8e08-4321-a65b-d30652bea537
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Share of sales from the top 20% of customers.
+	measure 'Top 20% Customers Sales Share' = ```
+			
+			        // Headline: "the top 20% of customers generate X% of sales".
+			        VAR _Buyers =
+			            FILTER (
+			                ADDCOLUMNS ( ALLSELECTED ( 'Customer'[Customer ID] ), "@Sales", [Sales Amount] ),
+			                [@Sales] > 0
+			            )
+			        VAR _TopCount = ROUNDUP ( COUNTROWS ( _Buyers ) * 0.2, 0 )
+			        VAR _Top = TOPN ( _TopCount, _Buyers, [@Sales], DESC )
+			        RETURN
+			            DIVIDE ( SUMX ( _Top, [@Sales] ), SUMX ( _Buyers, [@Sales] ) )
+			```
+		formatString: 0.0%
+		displayFolder: 04 Customers
+		lineageTag: 82796abb-762f-4b70-9cea-c272b7812bb7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Distinct products sold.
+	measure 'Products Sold' = ```
+			
+			        DISTINCTCOUNT ( Sales[Product ID] )
+			```
+		formatString: #,0
+		displayFolder: 05 Products
+		lineageTag: 14e10d9a-9591-430d-84c7-1cce907dc29c
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// RANK (dense) among selected products.
+	measure 'Product Sales Rank' = ```
+			
+			        // RANK window function (DENSE ties) over the products visible in the visual's selection.
+			        IF (
+			            ISINSCOPE ( 'Product'[Product Name] ) && NOT ISBLANK ( [Sales Amount] ),
+			            RANK (
+			                DENSE,
+			                ALLSELECTED ( 'Product'[Product Name] ),
+			                ORDERBY ( [Sales Amount], DESC )
+			            )
+			        )
+			```
+		formatString: #,0
+		displayFolder: 05 Products
+		lineageTag: c3a1d199-742b-4f3d-97ab-fdf6a28694dc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Pareto curve for products.
+	measure 'Product Cumulative Share %' = ```
+			
+			        VAR _CurrentSales = [Sales Amount]
+			        VAR _AllProducts =
+			            ADDCOLUMNS ( ALLSELECTED ( 'Product'[Product Name] ), "@Sales", [Sales Amount] )
+			        VAR _Cumulative = SUMX ( FILTER ( _AllProducts, [@Sales] >= _CurrentSales ), [@Sales] )
+			        VAR _Total = SUMX ( _AllProducts, [@Sales] )
+			        RETURN
+			            IF ( NOT ISBLANK ( _CurrentSales ), DIVIDE ( _Cumulative, _Total ) )
+			```
+		formatString: 0.0%
+		displayFolder: 05 Products
+		lineageTag: 822fbdbe-c806-4346-9a4b-54d2ad837ab7
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// A = top 80% of sales, B = next 15%, C = rest.
+	measure 'ABC Class' = ```
+			
+			        // Dynamic ABC classification: recalculates for any filter (year, market, ...).
+			        VAR _Share = [Product Cumulative Share %]
+			        RETURN
+			            SWITCH (
+			                TRUE (),
+			                ISBLANK ( _Share ), BLANK (),
+			                _Share <= 0.80, "A",
+			                _Share <= 0.95, "B",
+			                "C"
+			            )
+			```
+		displayFolder: 05 Products
+		lineageTag: afb38f9a-4389-482a-8875-98c753617d88
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Top N products + one Others bar.
+	measure 'Sales (Top N + Others)' = ```
+			
+			        VAR _N = [Top N Value]
+			        VAR _AxisProduct = SELECTEDVALUE ( 'Product Ranking Axis'[Product Name] )
+			        VAR _ProductSales =
+			            FILTER (
+			                ADDCOLUMNS ( ALLSELECTED ( 'Product'[Product Name] ), "@Sales", [Sales Amount] ),
+			                NOT ISBLANK ( [@Sales] )
+			            )
+			        VAR _TopProducts = TOPN ( _N, _ProductSales, [@Sales], DESC )
+			        RETURN
+			            SWITCH (
+			                TRUE (),
+			                ISBLANK ( _AxisProduct ), [Sales Amount],
+			                _AxisProduct = "Others", SUMX ( EXCEPT ( _ProductSales, _TopProducts ), [@Sales] ),
+			                _AxisProduct IN SELECTCOLUMNS ( _TopProducts, "Product", 'Product'[Product Name] ),
+			                    CALCULATE ( [Sales Amount], 'Product'[Product Name] = _AxisProduct )
+			            )
+			```
+		formatString: #,0
+		displayFolder: 05 Products
+		lineageTag: 11f29ea4-659f-4fa6-b864-1e3135624799
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Sort helper that keeps Others last.
+	measure 'Top N Sort Key' = ```
+			
+			        // Put in Tooltips and sort the visual by it: products by sales, "Others" always last.
+			        IF (
+			            SELECTEDVALUE ( 'Product Ranking Axis'[Product Name] ) = "Others",
+			            -1,
+			            [Sales (Top N + Others)]
+			        )
+			```
+		formatString: #,0
+		displayFolder: 05 Products
+		lineageTag: 7b591a2b-9453-44a3-948b-c1c2bad4ce86
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Orders containing the selected product.
+	measure 'Basket Orders (Selected Product)' = ```
+			
+			        [Orders]
+			```
+		formatString: #,0
+		displayFolder: 05 Products
+		lineageTag: a1fec680-5a8f-4454-b372-44aac802df13
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Orders containing the basket product.
+	measure 'Basket Orders (Other Product)' = ```
+			
+			        CALCULATE (
+			            [Orders],
+			            REMOVEFILTERS ( 'Product' ),
+			            TREATAS ( VALUES ( 'Basket Product'[Basket Product ID] ), Sales[Product ID] )
+			        )
+			```
+		formatString: #,0
+		displayFolder: 05 Products
+		lineageTag: 3cb76887-ef83-4041-96f3-9f5f70db0ee8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Orders containing both.
+	measure 'Basket Orders (Both)' = ```
+			
+			        VAR _SameProduct =
+			            SELECTEDVALUE ( 'Product'[Product ID] ) = SELECTEDVALUE ( 'Basket Product'[Basket Product ID] )
+			        VAR _OrdersWithSelected = VALUES ( Sales[Order ID] )
+			        VAR _OrdersWithOther =
+			            CALCULATETABLE (
+			                VALUES ( Sales[Order ID] ),
+			                REMOVEFILTERS ( 'Product' ),
+			                TREATAS ( VALUES ( 'Basket Product'[Basket Product ID] ), Sales[Product ID] )
+			            )
+			        RETURN
+			            IF ( NOT _SameProduct, COUNTROWS ( INTERSECT ( _OrdersWithSelected, _OrdersWithOther ) ) )
+			```
+		formatString: #,0
+		displayFolder: 05 Products
+		lineageTag: 89eb24fd-fd94-4194-93a5-b410a00eaada
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// All orders in the period.
+	measure 'Basket Total Orders' = ```
+			
+			        CALCULATE ( [Orders], REMOVEFILTERS ( 'Product' ) )
+			```
+		formatString: #,0
+		displayFolder: 05 Products
+		lineageTag: 8bb5d598-9704-4e4e-b312-f8365ef8fa33
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// P(basket product | selected product).
+	measure 'Basket Confidence %' = ```
+			
+			        // P(other product | selected product)
+			        DIVIDE ( [Basket Orders (Both)], [Basket Orders (Selected Product)] )
+			```
+		formatString: 0.0%
+		displayFolder: 05 Products
+		lineageTag: 0db1a4df-787c-4c3e-bada-705ea7a93150
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// > 1 = bought together more than by chance.
+	measure 'Basket Lift' = ```
+			
+			        // > 1 : bought together more often than chance would predict
+			        DIVIDE (
+			            [Basket Orders (Both)] * [Basket Total Orders],
+			            [Basket Orders (Selected Product)] * [Basket Orders (Other Product)]
+			        )
+			```
+		formatString: 0.00
+		displayFolder: 05 Products
+		lineageTag: ffb503c2-671e-48d0-b58d-fccfeb4069dc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// World Bank, latest year <= selected year.
+	measure Population = ```
+			
+			        VAR _ContextYear = MAX ( 'Date'[Year] )
+			        RETURN
+			            SUMX (
+			                VALUES ( 'Country'[Country ISO3] ),
+			                VAR _LatestYear =
+			                    CALCULATE (
+			                        MAX ( 'Country Indicator'[Year] ),
+			                        'Country Indicator'[Indicator Code] = "SP.POP.TOTL",
+			                        'Country Indicator'[Year] <= _ContextYear
+			                    )
+			                RETURN
+			                    CALCULATE (
+			                        SUM ( 'Country Indicator'[Value] ),
+			                        'Country Indicator'[Indicator Code] = "SP.POP.TOTL",
+			                        'Country Indicator'[Year] = _LatestYear
+			                    )
+			            )
+			```
+		formatString: #,0
+		displayFolder: 06 Markets
+		lineageTag: f8ccd94d-27b8-4524-9a6c-1e989d90b0a3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// World Bank GDP (current US$), latest year <= selected year.
+	measure 'GDP (USD)' = ```
+			
+			        VAR _ContextYear = MAX ( 'Date'[Year] )
+			        RETURN
+			            SUMX (
+			                VALUES ( 'Country'[Country ISO3] ),
+			                VAR _LatestYear =
+			                    CALCULATE (
+			                        MAX ( 'Country Indicator'[Year] ),
+			                        'Country Indicator'[Indicator Code] = "NY.GDP.MKTP.CD",
+			                        'Country Indicator'[Year] <= _ContextYear
+			                    )
+			                RETURN
+			                    CALCULATE (
+			                        SUM ( 'Country Indicator'[Value] ),
+			                        'Country Indicator'[Indicator Code] = "NY.GDP.MKTP.CD",
+			                        'Country Indicator'[Year] = _LatestYear
+			                    )
+			            )
+			```
+		formatString: $#,0,,,"B"
+		displayFolder: 06 Markets
+		lineageTag: 957c349b-e798-469e-8759-11f63fc00d37
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// GDP / Population.
+	measure 'GDP per Capita (USD)' = ```
+			
+			        DIVIDE ( [GDP (USD)], [Population] )
+			```
+		formatString: $#,0
+		displayFolder: 06 Markets
+		lineageTag: 5258fd19-3ed6-4787-8db1-0de295e1ccfa
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Latest World Bank year used.
+	measure 'Indicator Year Used' = ```
+			
+			        // Footnote: "Population/GDP: World Bank, latest available year <= selected year"
+			        VAR _ContextYear = MAX ( 'Date'[Year] )
+			        RETURN
+			            CALCULATE ( MAX ( 'Country Indicator'[Year] ), 'Country Indicator'[Year] <= _ContextYear )
+			```
+		formatString: 0
+		displayFolder: 06 Markets
+		lineageTag: ceaa9ac7-db17-4239-864a-f98550ef11aa
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Sales per million inhabitants.
+	measure 'Sales per 1M Population' = ```
+			
+			        DIVIDE ( [Sales Amount], [Population] ) * 1000000
+			```
+		formatString: #,0.0
+		displayFolder: 06 Markets
+		lineageTag: 278da5c3-31a7-4286-b9dd-20b6daf98020
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Country share of selected sales.
+	measure 'Sales Share %' = ```
+			
+			        DIVIDE ( [Sales Amount], CALCULATE ( [Sales Amount], ALLSELECTED ( 'Country' ) ) )
+			```
+		formatString: 0.0%
+		displayFolder: 06 Markets
+		lineageTag: a8b56287-0b1f-475c-bdac-eb755e584bcb
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Country share of selected GDP.
+	measure 'GDP Share %' = ```
+			
+			        DIVIDE ( [GDP (USD)], CALCULATE ( [GDP (USD)], ALLSELECTED ( 'Country' ) ) )
+			```
+		formatString: 0.0%
+		displayFolder: 06 Markets
+		lineageTag: c0146c3f-7786-4a98-b9b9-1e6b15e613af
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Sales share / GDP share (1 = proportional).
+	measure 'Market Penetration Index' = ```
+			
+			        // 1.0 = sales share equals the country's share of (selected countries') GDP.
+			        // < 1 = under-penetrated relative to the size of the economy -> growth opportunity.
+			        DIVIDE ( [Sales Share %], [GDP Share %] )
+			```
+		formatString: 0.00
+		displayFolder: 06 Markets
+		lineageTag: 3a6f6635-2993-4dd1-b710-3b5d67cd0213
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Sales for the Level 1-3 matrix, hiding repeated rows.
+	measure 'Sales (Org Hierarchy)' = ```
+			
+			        // Matrix rows: Employee[Level 1] > [Level 2] > [Level 3].
+			        // Hides the "repeated" rows a ragged hierarchy creates (e.g. Andrew Fuller listed again
+			        // under himself) by comparing how deep the matrix is browsing with how deep the row is.
+			        VAR _BrowseDepth =
+			            ISINSCOPE ( Employee[Level 1] ) + ISINSCOPE ( Employee[Level 2] ) + ISINSCOPE ( Employee[Level 3] )
+			        VAR _RowDepth = MAX ( Employee[Hierarchy Depth] )
+			        RETURN
+			            IF ( _BrowseDepth <= _RowDepth, [Sales Amount] )
+			```
+		formatString: #,0
+		displayFolder: 07 Sales Team
+		lineageTag: 49602fed-dec0-4620-922a-82502d3a7dd3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// RANK (dense) among visible employees.
+	measure 'Employee Sales Rank' = ```
+			
+			        IF (
+			            ISINSCOPE ( Employee[Employee Name] ),
+			            RANK ( DENSE, ALLSELECTED ( Employee[Employee Name] ), ORDERBY ( [Sales Amount], DESC ) )
+			        )
+			```
+		formatString: #,0
+		displayFolder: 07 Sales Team
+		lineageTag: daaea2b1-cc84-49e8-a827-67135aa5346d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Same rank with RANKX.
+	measure 'Employee Rank (RANKX)' = ```
+			
+			        // Same result with the classic RANKX - keep both to show you know the difference:
+			        // RANK works on the visual's rows (window function), RANKX iterates any table.
+			        IF (
+			            ISINSCOPE ( Employee[Employee Name] ),
+			            RANKX ( ALLSELECTED ( Employee[Employee Name] ), [Sales Amount], , DESC, DENSE )
+			        )
+			```
+		formatString: #,0
+		displayFolder: 07 Sales Team
+		lineageTag: 0970c53b-d0cd-46b8-b2f8-c371b428fbf1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Employees visible under RLS.
+	measure 'Team Members Visible' = ```
+			
+			        // With dynamic RLS a manager sees their whole sub-tree, a rep only themself.
+			        COUNTROWS ( Employee )
+			```
+		formatString: #,0
+		displayFolder: 07 Sales Team
+		lineageTag: d924027f-ec37-4f2a-a83b-54fc63326231
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// SVG bullet chart - Data category: Image URL.
+	measure 'Attainment Bullet SVG' = ```
+			
+			        VAR _Actual = [Sales Amount]
+			        VAR _Target = [Target Amount]
+			        VAR _Width = 160
+			        VAR _Scale = MAX ( _Actual, _Target ) * 1.15
+			        VAR _ActualWidth = DIVIDE ( _Actual, _Scale ) * _Width
+			        VAR _TargetX = DIVIDE ( _Target, _Scale ) * _Width
+			        VAR _BarColor = IF ( _Actual >= _Target, "%23008a17", "%23257de0" )
+			        RETURN
+			            IF (
+			                _Target > 0,
+			                "data:image/svg+xml;utf8,"
+			                    & "<svg xmlns='http://www.w3.org/2000/svg' width='" & _Width & "' height='24' viewBox='0 0 " & _Width & " 24'>"
+			                    & "<rect x='0' y='4' width='" & _Width & "' height='16' rx='2' fill='%23efefef'/>"
+			                    & "<rect x='0' y='8' width='" & FORMAT ( _ActualWidth, "0.0", "en-US" ) & "' height='8' rx='2' fill='" & _BarColor & "'/>"
+			                    & "<rect x='" & FORMAT ( _TargetX - 1, "0.0", "en-US" ) & "' y='2' width='2' height='20' fill='%23191919'/>"
+			                    & "</svg>"
+			            )
+			```
+		displayFolder: 07 Sales Team
+		lineageTag: 18b8e093-df76-412f-b1cc-c60c30cd0821
+		dataCategory: ImageUrl
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// SVG initials avatar - Data category: Image URL.
+	measure 'Employee Avatar SVG' = ```
+			
+			        VAR _Initials = SELECTEDVALUE ( Employee[Initials] )
+			        RETURN
+			            IF (
+			                NOT ISBLANK ( _Initials ),
+			                "data:image/svg+xml;utf8,"
+			                    & "<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'>"
+			                    & "<circle cx='20' cy='20' r='20' fill='%23257de0'/>"
+			                    & "<text x='20' y='26' font-family='Segoe UI, sans-serif' font-size='15' font-weight='600' fill='white' text-anchor='middle'>"
+			                    & _Initials
+			                    & "</text></svg>"
+			            )
+			```
+		displayFolder: 07 Sales Team
+		lineageTag: e0c8af0e-03ec-4d38-a119-26c8b3358c1a
+		dataCategory: ImageUrl
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Orders with a ship date.
+	measure 'Shipped Orders' = ```
+			
+			        CALCULATE ( [Orders], Sales[Ship Status] <> "Not Shipped" )
+			```
+		formatString: #,0
+		displayFolder: 08 Operations
+		lineageTag: 389ea80a-1007-4dea-91a8-219b2308fa07
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Shipped after the required date.
+	measure 'Late Orders' = ```
+			
+			        CALCULATE ( [Orders], Sales[Ship Status] = "Shipped Late" )
+			```
+		formatString: #,0
+		displayFolder: 08 Operations
+		lineageTag: 54028a0a-44f2-4e51-8d4a-b97cf9b5eaa4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Not shipped yet.
+	measure 'Open Orders' = ```
+			
+			        CALCULATE ( [Orders], Sales[Ship Status] = "Not Shipped" )
+			```
+		formatString: #,0
+		displayFolder: 08 Operations
+		lineageTag: 468262d5-19fd-4f21-9cb8-af99bb39a78d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// On-time / shipped orders.
+	measure 'On-Time Ship %' = ```
+			
+			        DIVIDE ( [Shipped Orders] - [Late Orders], [Shipped Orders] )
+			```
+		formatString: 0.0%
+		displayFolder: 08 Operations
+		lineageTag: 6b7249cb-50cb-4ffe-add8-8a82d00b4fb8
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Average order-to-ship days (order grain).
+	measure 'Avg Days to Ship' = ```
+			
+			        AVERAGEX ( VALUES ( Sales[Order ID] ), CALCULATE ( MAX ( Sales[Days to Ship] ) ) )
+			```
+		formatString: 0.0
+		displayFolder: 08 Operations
+		lineageTag: 322603e0-7435-43d4-993f-5a3c90fe9266
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Average delay of late orders.
+	measure 'Avg Days Late' = ```
+			
+			        AVERAGEX ( VALUES ( Sales[Order ID] ), CALCULATE ( MAX ( Sales[Days Late] ) ) )
+			```
+		formatString: 0.0
+		displayFolder: 08 Operations
+		lineageTag: 8e44e78e-0b70-4188-a2a6-e205d6dbd1cf
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Freight / Orders.
+	measure 'Freight per Order' = ```
+			
+			        DIVIDE ( [Freight], [Orders] )
+			```
+		formatString: #,0
+		displayFolder: 08 Operations
+		lineageTag: 5a2385fb-ba3e-44a1-885d-e91b591ab1de
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Dynamic segmentation by days to ship.
+	measure 'Orders in Ship Days Bucket' = ```
+			
+			        // Dynamic segmentation: axis = 'Ship Days Bucket'[Bucket] (disconnected table).
+			        VAR _MinDays = MIN ( 'Ship Days Bucket'[Min Days] )
+			        VAR _MaxDays = MAX ( 'Ship Days Bucket'[Max Days] )
+			        RETURN
+			            CALCULATE (
+			                [Orders],
+			                Sales[Days to Ship] >= _MinDays && Sales[Days to Ship] <= _MaxDays
+			            )
+			```
+		formatString: #,0
+		displayFolder: 08 Operations
+		lineageTag: 1e892fa0-8cdc-4bf5-b40a-83d767822b08
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Standard cost of goods sold (OLS-secured).
+	measure COGS = ```
+			
+			        VAR _Currency = [Selected Currency]
+			        RETURN
+			            IF (
+			                _Currency = "USD",
+			                SUM ( Sales[Cost Amount] ),
+			                SUMX (
+			                    SUMMARIZE ( Sales, 'Date'[Date] ),
+			                    CALCULATE ( SUM ( Sales[Cost Amount] ) )
+			                        * CALCULATE ( MAX ( 'FX Rate'[Rate] ), 'FX Rate'[Currency Code] = _Currency )
+			                )
+			            )
+			```
+		displayFolder: 09 Profitability
+		lineageTag: d49f1773-74f3-4b60-bbc6-bc97815777ff
+
+		formatStringDefinition = SELECTEDVALUE ( 'Currency'[Format String], "$#,0" )
+
+	/// Sales Amount - COGS.
+	measure 'Gross Margin' = ```
+			
+			        [Sales Amount] - [COGS]
+			```
+		displayFolder: 09 Profitability
+		lineageTag: abb3714a-a6ac-4da4-9c00-c96f421c91de
+
+		formatStringDefinition = SELECTEDVALUE ( 'Currency'[Format String], "$#,0" )
+
+	/// Gross Margin / Sales Amount.
+	measure 'Gross Margin %' = ```
+			
+			        DIVIDE ( [Gross Margin], [Sales Amount] )
+			```
+		formatString: 0.0%
+		displayFolder: 09 Profitability
+		lineageTag: 40fb7fcd-c71f-4c2a-991c-37fd026ff57f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Gross Margin - Freight.
+	measure 'Contribution Margin' = ```
+			
+			        [Gross Margin] - [Freight]
+			```
+		displayFolder: 09 Profitability
+		lineageTag: 22ef66fd-4e14-4324-9a43-c1363b2fba35
+
+		formatStringDefinition = SELECTEDVALUE ( 'Currency'[Format String], "$#,0" )
+
+	/// Contribution Margin / Sales Amount.
+	measure 'Contribution Margin %' = ```
+			
+			        DIVIDE ( [Contribution Margin], [Sales Amount] )
+			```
+		formatString: 0.0%
+		displayFolder: 09 Profitability
+		lineageTag: 6d3a73eb-19b0-49a4-bc2a-3bf00c94e7f2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Margin at list price.
+	measure 'GM % Without Discounts' = ```
+			
+			        // What margin would have been at list price -> the gap is "margin given away".
+			        DIVIDE ( [Gross Amount] - [COGS], [Gross Amount] )
+			```
+		formatString: 0.0%
+		displayFolder: 09 Profitability
+		lineageTag: caa7ef3d-5d8a-48a6-ba50-c2762bc9ee02
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Order lines sold below standard cost.
+	measure 'Negative Margin Lines' = ```
+			
+			        COUNTROWS ( FILTER ( Sales, Sales[Net Amount] < Sales[Cost Amount] ) )
+			```
+		formatString: #,0
+		displayFolder: 09 Profitability
+		lineageTag: 9c5a3662-f930-4e9a-bb72-97ff83e358f5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Value of the P&L line in context.
+	measure 'P&L Value' = ```
+			
+			        // Rows of the P&L matrix / waterfall come from the disconnected 'P&L Line' table.
+			        SWITCH (
+			            SELECTEDVALUE ( 'P&L Line'[Line] ),
+			            "Gross Sales", [Gross Amount],
+			            "Discounts", - [Discount Amount],
+			            "Net Sales", [Sales Amount],
+			            "COGS", - [COGS],
+			            "Gross Margin", [Gross Margin],
+			            "Freight", - [Freight],
+			            "Contribution Margin", [Contribution Margin]
+			        )
+			```
+		displayFolder: 09 Profitability
+		lineageTag: 55b47cbd-9927-40ff-ba77-1bc43dd12104
+
+		formatStringDefinition = SELECTEDVALUE ( 'Currency'[Format String], "$#,0" )
+
+	/// P&L line as % of net sales.
+	measure 'P&L % of Net Sales' = ```
+			
+			        DIVIDE ( [P&L Value], [Sales Amount] )
+			```
+		formatString: 0.0%
+		displayFolder: 09 Profitability
+		lineageTag: 462cd8c4-f8e4-4441-8951-1f35c0bf12a5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// (Q1 - Q0) x P0.
+	measure 'PVM Volume Effect' = ```
+			
+			        SUMX (
+			            VALUES ( 'Product'[Product ID] ),
+			            VAR _Q1 = [Quantity]
+			            VAR _Q0 = CALCULATE ( [Quantity], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+			            VAR _R0 = CALCULATE ( [Sales Amount], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+			            VAR _P0 = DIVIDE ( _R0, _Q0 )
+			            RETURN
+			                IF ( _Q0 > 0, ( _Q1 - _Q0 ) * _P0 )
+			        )
+			```
+		formatString: #,0
+		displayFolder: 09 Profitability
+		lineageTag: bfd65d29-67c4-4d92-9974-6842d37569a9
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// (P1 - P0) x Q1.
+	measure 'PVM Price Effect' = ```
+			
+			        SUMX (
+			            VALUES ( 'Product'[Product ID] ),
+			            VAR _Q1 = [Quantity]
+			            VAR _R1 = [Sales Amount]
+			            VAR _Q0 = CALCULATE ( [Quantity], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+			            VAR _R0 = CALCULATE ( [Sales Amount], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+			            RETURN
+			                IF ( _Q0 > 0 && _Q1 > 0, ( DIVIDE ( _R1, _Q1 ) - DIVIDE ( _R0, _Q0 ) ) * _Q1 )
+			        )
+			```
+		formatString: #,0
+		displayFolder: 09 Profitability
+		lineageTag: b7e28ff6-e65d-4252-8e4d-90e1e6c9a341
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Sales of products not sold last year.
+	measure 'PVM New Product Effect' = ```
+			
+			        SUMX (
+			            VALUES ( 'Product'[Product ID] ),
+			            VAR _Q0 = CALCULATE ( [Quantity], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+			            RETURN
+			                IF ( NOT ( _Q0 > 0 ), [Sales Amount] )
+			        )
+			```
+		formatString: #,0
+		displayFolder: 09 Profitability
+		lineageTag: 3e036b05-846f-46b1-9632-c1d448955a91
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Value of the PVM step in context.
+	measure 'PVM Value' = ```
+			
+			        SWITCH (
+			            SELECTEDVALUE ( 'PVM Step'[Step] ),
+			            "Prior Year Sales", CALCULATE ( [Sales Amount], SAMEPERIODLASTYEAR ( 'Date'[Date] ) ),
+			            "Volume", [PVM Volume Effect],
+			            "Price", [PVM Price Effect],
+			            "New Products", [PVM New Product Effect]
+			        )
+			```
+		formatString: #,0
+		displayFolder: 09 Profitability
+		lineageTag: 42a37901-84e0-409a-8253-35f965f6b80f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// e.g. Jan 2025 - Dec 2025.
+	measure 'Selected Period Label' = ```
+			
+			        VAR _First = MIN ( 'Date'[Date] )
+			        VAR _Last = MIN ( MAX ( 'Date'[Date] ), [Last Sale Date] )
+			        RETURN
+			            FORMAT ( _First, "mmm yyyy", "en-US" ) & " – " & FORMAT ( _Last, "mmm yyyy", "en-US" )
+			```
+		displayFolder: 10 UI
+		lineageTag: dfd16375-8068-4e80-9f3e-00a9b957aa52
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Period and currency subtitle.
+	measure 'Page Subtitle' = ```
+			
+			        [Selected Period Label] & "  ·  Amounts in " & [Selected Currency]
+			```
+		displayFolder: 10 UI
+		lineageTag: 8a2174cd-e458-4ebd-803a-2c2a9f0eccdc
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Data refreshed ... UTC.
+	measure 'Last Refresh Label' = ```
+			
+			        "Data refreshed " & FORMAT ( MAX ( 'Last Refresh'[Last Refresh (UTC)] ), "yyyy-mm-dd hh:nn", "en-US" ) & " UTC"
+			```
+		displayFolder: 10 UI
+		lineageTag: 8aab2ad4-e91f-4a06-9ff0-42072048c1ec
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Dynamic title for the field-parameter chart.
+	measure 'Trend Chart Title' = ```
+			
+			        // Use with a field parameter: Format > Title > fx > this measure
+			        "Monthly " & SELECTEDVALUE ( 'Metric Selector'[Metric Selector], "Sales" ) & " vs prior year"
+			```
+		displayFolder: 10 UI
+		lineageTag: e9322008-f2e3-4c38-995f-d0db2e749c83
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Generated summary sentence.
+	measure 'Executive Narrative' = ```
+			
+			        VAR _Sales = [Sales Amount]
+			        VAR _FormatString = SELECTEDVALUE ( 'Currency'[Format String], "$#,0" )
+			        VAR _YoY = [Sales YoY %]
+			        VAR _CategorySales = ADDCOLUMNS ( VALUES ( 'Product'[Category] ), "@Sales", [Sales Amount] )
+			        VAR _TopCategory = TOPN ( 1, _CategorySales, [@Sales], DESC )
+			        VAR _TopCategoryName = MAXX ( _TopCategory, 'Product'[Category] )
+			        VAR _TopCategoryShare = DIVIDE ( MAXX ( _TopCategory, [@Sales] ), _Sales )
+			        VAR _NewCustomers = [New Customers]
+			        VAR _OnTime = [On-Time Ship %]
+			        RETURN
+			            IF (
+			                NOT ISBLANK ( _Sales ),
+			                "Sales reached " & FORMAT ( _Sales, _FormatString, "en-US" )
+			                    & IF (
+			                        NOT ISBLANK ( _YoY ),
+			                        ", " & IF ( _YoY >= 0, "up ", "down " ) & FORMAT ( ABS ( _YoY ), "0.0%", "en-US" )
+			                            & " on the same period last year"
+			                    )
+			                    & ". " & _TopCategoryName & " is the largest category with "
+			                    & FORMAT ( _TopCategoryShare, "0%", "en-US" ) & " of sales. "
+			                    & FORMAT ( _NewCustomers, "#,0", "en-US" ) & " new customer"
+			                    & IF ( _NewCustomers <> 1, "s" ) & " placed a first order, and "
+			                    & FORMAT ( _OnTime, "0.0%", "en-US" ) & " of shipped orders left on time."
+			            )
+			```
+		displayFolder: 10 UI
+		lineageTag: 0d37ed8f-2ba6-45e4-9df5-05c9f1584c33
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Hex colour for conditional formatting.
+	measure 'Color YoY' = ```
+			
+			        VAR _YoY = [Sales YoY %]
+			        RETURN
+			            SWITCH ( TRUE (), ISBLANK ( _YoY ), "#666666", _YoY >= 0, "#006c10", "#dc3c3d" )
+			```
+		displayFolder: 10 UI
+		lineageTag: e380c3e7-ea33-4572-903e-63a53a90688d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Hex colour for conditional formatting.
+	measure 'Color Attainment' = ```
+			
+			        VAR _Attainment = [Target Attainment %]
+			        RETURN
+			            SWITCH (
+			                TRUE (),
+			                ISBLANK ( _Attainment ), "#666666",
+			                _Attainment >= 1, "#006c10",
+			                _Attainment >= 0.9, "#b07800",
+			                "#dc3c3d"
+			            )
+			```
+		displayFolder: 10 UI
+		lineageTag: 4b40442e-306a-481f-baaf-2ec3f740c5f1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// USERPRINCIPALNAME().
+	measure 'Current User' = ```
+			
+			        USERPRINCIPALNAME ()
+			```
+		displayFolder: 11 Security
+		lineageTag: 31d5a206-ce7a-4f4e-b545-a051ca5bb8f6
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Employee mapped to the current user.
+	measure 'Current Employee' = ```
+			
+			        VAR _EmployeeId =
+			            LOOKUPVALUE ( 'Security User'[Employee ID], 'Security User'[User Principal Name], USERPRINCIPALNAME () )
+			        RETURN
+			            COALESCE (
+			                LOOKUPVALUE ( Employee[Employee Name], Employee[Employee ID], _EmployeeId ),
+			                "(not mapped to an employee)"
+			            )
+			```
+		displayFolder: 11 Security
+		lineageTag: 6ed07f29-2622-44f7-b793-67b39ab77a4d
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Employees visible under RLS.
+	measure 'Visible Employees' = ```
+			
+			        CONCATENATEX ( VALUES ( Employee[Employee Name] ), Employee[Employee Name], ", ", Employee[Employee Name], ASC )
+			```
+		displayFolder: 11 Security
+		lineageTag: fca54ae0-19fe-4ac4-8527-1693378eac1b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Markets visible under RLS.
+	measure 'Visible Markets' = ```
+			
+			        CONCATENATEX ( VALUES ( 'Country'[Market] ), 'Country'[Market], ", ", 'Country'[Market], ASC )
+			```
+		displayFolder: 11 Security
+		lineageTag: 798d6959-7e3b-48cd-a3d9-f6f9cd06592e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Sales rows visible under RLS.
+	measure 'Visible Sales Rows' = ```
+			
+			        COUNTROWS ( Sales )
+			```
+		formatString: #,0
+		displayFolder: 11 Security
+		lineageTag: 09cfaa3b-1ffe-41aa-8fdb-99b505370f60
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+

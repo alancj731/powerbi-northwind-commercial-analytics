@@ -1,0 +1,141 @@
+table stg_Employees
+	lineageTag: 86fa1bdf-8ca6-4cc6-90aa-f6e4d49295af
+
+	column 'Employee ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 6b0a73ea-fc9c-497a-9a97-a02d9bba06fb
+		summarizeBy: count
+		sourceColumn: Employee ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'First Name'
+		dataType: string
+		lineageTag: cf2fc7f9-8291-4301-8fc8-38f2e05f6d72
+		summarizeBy: none
+		sourceColumn: First Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Last Name'
+		dataType: string
+		lineageTag: fa783a33-fa39-4d84-9086-03c64b9b8d6e
+		summarizeBy: none
+		sourceColumn: Last Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Title
+		dataType: string
+		lineageTag: f7f4fe0a-8b3c-4919-88bd-a435468cc21c
+		summarizeBy: none
+		sourceColumn: Title
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Birth Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 77843634-d707-4a17-967b-ecc6c76e3648
+		summarizeBy: none
+		sourceColumn: Birth Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Hire Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ae063a12-f847-4ad7-810f-2bf07f8270e1
+		summarizeBy: none
+		sourceColumn: Hire Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Address
+		dataType: string
+		lineageTag: c97b1e24-e0a1-4bf9-b996-61fcce08ca5a
+		summarizeBy: none
+		sourceColumn: Address
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: d46b1814-8c65-486a-88db-68bce8e0eb1b
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: 95491b64-e797-4e6c-8759-1209d08e90f8
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Home Phone'
+		dataType: string
+		lineageTag: d9b9b7e7-8ed9-482f-a2d7-7c4bd31712e0
+		summarizeBy: none
+		sourceColumn: Home Phone
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Reports To ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: b0471d68-10a7-4a9c-8ab0-a80b6695a870
+		summarizeBy: count
+		sourceColumn: Reports To ID
+
+		annotation SummarizationSetBy = Automatic
+
+	partition stg_Employees = m
+		mode: import
+		queryGroup: '03 Staging'
+		source =
+				// Query name : stg_Employees          Group: 03 Staging             Load: OFF
+				let
+				    Source = src_Northwind{[Name = "Employees", Signature = "table"]}[Data],
+				    SelectedColumns = Table.SelectColumns(
+				        Source,
+				        {"EmployeeID", "FirstName", "LastName", "Title", "BirthDate", "HireDate", "Address", "City", "Country", "HomePhone", "ReportsTo"}
+				    ),
+				    ShiftedDates = Table.TransformColumns(
+				        SelectedColumns,
+				        {
+				            {"BirthDate", each fnShiftDate(_, pYearOffset), type date},
+				            {"HireDate", each fnShiftDate(_, pYearOffset), type date}
+				        }
+				    ),
+				    Renamed = Table.RenameColumns(
+				        ShiftedDates,
+				        {
+				            {"EmployeeID", "Employee ID"}, {"FirstName", "First Name"}, {"LastName", "Last Name"},
+				            {"BirthDate", "Birth Date"}, {"HireDate", "Hire Date"}, {"HomePhone", "Home Phone"},
+				            {"ReportsTo", "Reports To ID"}
+				        }
+				    ),
+				    // Northwind stores multi-line addresses with CR/LF characters
+				    CleanAddress = Table.TransformColumns(Renamed, {{"Address", each Text.Clean(Text.Replace(_, "#(cr)#(lf)", ", ")), type text}}),
+				    Typed = Table.TransformColumnTypes(
+				        CleanAddress,
+				        {
+				            {"Employee ID", Int64.Type}, {"First Name", type text}, {"Last Name", type text}, {"Title", type text},
+				            {"City", type text}, {"Country", type text}, {"Home Phone", type text}, {"Reports To ID", Int64.Type}
+				        }
+				    )
+				in
+				    Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

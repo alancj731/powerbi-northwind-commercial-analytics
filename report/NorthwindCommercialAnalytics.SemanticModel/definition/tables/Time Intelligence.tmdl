@@ -1,0 +1,116 @@
+table 'Time Intelligence'
+	lineageTag: 46cbb9b4-cd24-4970-b345-53af1159f140
+
+	calculationGroup
+		precedence: 10
+
+		calculationItem Current = SELECTEDMEASURE ()
+
+		calculationItem MTD =
+				VAR _LastSale = CALCULATE ( MAX ( Sales[Order Date] ), REMOVEFILTERS () )
+				RETURN
+				    IF (
+				        MIN ( 'Date'[Date] ) <= _LastSale,
+				        CALCULATE ( SELECTEDMEASURE (), DATESMTD ( 'Date'[Date] ) )
+				    )
+
+		calculationItem QTD =
+				VAR _LastSale = CALCULATE ( MAX ( Sales[Order Date] ), REMOVEFILTERS () )
+				RETURN
+				    IF (
+				        MIN ( 'Date'[Date] ) <= _LastSale,
+				        CALCULATE ( SELECTEDMEASURE (), DATESQTD ( 'Date'[Date] ) )
+				    )
+
+		calculationItem YTD =
+				VAR _LastSale = CALCULATE ( MAX ( Sales[Order Date] ), REMOVEFILTERS () )
+				RETURN
+				    IF (
+				        MIN ( 'Date'[Date] ) <= _LastSale,
+				        CALCULATE ( SELECTEDMEASURE (), DATESYTD ( 'Date'[Date] ) )
+				    )
+
+		calculationItem FYTD =
+				VAR _LastSale = CALCULATE ( MAX ( Sales[Order Date] ), REMOVEFILTERS () )
+				RETURN
+				    IF (
+				        MIN ( 'Date'[Date] ) <= _LastSale,
+				        CALCULATE ( SELECTEDMEASURE (), DATESYTD ( 'Date'[Date], "6/30" ) )
+				    )
+
+		calculationItem PY =
+				VAR _LastSale = CALCULATE ( MAX ( Sales[Order Date] ), REMOVEFILTERS () )
+				VAR _DatesWithSales = FILTER ( VALUES ( 'Date'[Date] ), 'Date'[Date] <= _LastSale )
+				RETURN
+				    CALCULATE ( SELECTEDMEASURE (), SAMEPERIODLASTYEAR ( _DatesWithSales ) )
+
+		calculationItem 'PY YTD' =
+				VAR _LastSale = CALCULATE ( MAX ( Sales[Order Date] ), REMOVEFILTERS () )
+				VAR _YtdDatesWithSales =
+				    FILTER ( DATESYTD ( 'Date'[Date] ), 'Date'[Date] <= _LastSale )
+				RETURN
+				    IF (
+				        MIN ( 'Date'[Date] ) <= _LastSale,
+				        CALCULATE ( SELECTEDMEASURE (), SAMEPERIODLASTYEAR ( _YtdDatesWithSales ) )
+				    )
+
+		calculationItem 'YoY Change' =
+				VAR _LastSale = CALCULATE ( MAX ( Sales[Order Date] ), REMOVEFILTERS () )
+				VAR _DatesWithSales = FILTER ( VALUES ( 'Date'[Date] ), 'Date'[Date] <= _LastSale )
+				VAR _Current = CALCULATE ( SELECTEDMEASURE (), _DatesWithSales )
+				VAR _PriorYear = CALCULATE ( SELECTEDMEASURE (), SAMEPERIODLASTYEAR ( _DatesWithSales ) )
+				RETURN
+				    IF ( NOT ISBLANK ( _Current ) && NOT ISBLANK ( _PriorYear ), _Current - _PriorYear )
+
+		calculationItem 'YoY %' =
+				VAR _LastSale = CALCULATE ( MAX ( Sales[Order Date] ), REMOVEFILTERS () )
+				VAR _DatesWithSales = FILTER ( VALUES ( 'Date'[Date] ), 'Date'[Date] <= _LastSale )
+				VAR _Current = CALCULATE ( SELECTEDMEASURE (), _DatesWithSales )
+				VAR _PriorYear = CALCULATE ( SELECTEDMEASURE (), SAMEPERIODLASTYEAR ( _DatesWithSales ) )
+				RETURN
+				    IF (
+				        NOT ISBLANK ( _Current ) && NOT ISBLANK ( _PriorYear ),
+				        DIVIDE ( _Current - _PriorYear, _PriorYear )
+				    )
+
+			formatStringDefinition = "+0.0%;-0.0%;0.0%"
+
+		calculationItem 'Rolling 3M' =
+				VAR _LastSale = CALCULATE ( MAX ( Sales[Order Date] ), REMOVEFILTERS () )
+				VAR _PeriodEnd = MIN ( MAX ( 'Date'[Date] ), _LastSale )
+				RETURN
+				    IF (
+				        MIN ( 'Date'[Date] ) <= _LastSale,
+				        CALCULATE ( SELECTEDMEASURE (), DATESINPERIOD ( 'Date'[Date], _PeriodEnd, -3, MONTH ) )
+				    )
+
+		calculationItem 'Rolling 12M' =
+				VAR _LastSale = CALCULATE ( MAX ( Sales[Order Date] ), REMOVEFILTERS () )
+				VAR _PeriodEnd = MIN ( MAX ( 'Date'[Date] ), _LastSale )
+				RETURN
+				    IF (
+				        MIN ( 'Date'[Date] ) <= _LastSale,
+				        CALCULATE ( SELECTEDMEASURE (), DATESINPERIOD ( 'Date'[Date], _PeriodEnd, -12, MONTH ) )
+				    )
+
+	column Period
+		dataType: string
+		lineageTag: 019f5450-a3b4-42e0-b377-dbca55c0c9ba
+		summarizeBy: none
+		sourceColumn: Name
+		sortByColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ordinal
+		dataType: int64
+		formatString: 0
+		lineageTag: 6dfc4557-0696-4841-a5ae-7be965b3097d
+		summarizeBy: sum
+		sourceColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Time Intelligence' = calculationGroup
+		mode: import
+

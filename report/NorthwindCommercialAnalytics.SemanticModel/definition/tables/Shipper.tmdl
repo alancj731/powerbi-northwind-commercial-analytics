@@ -1,0 +1,37 @@
+table Shipper
+	lineageTag: 1570d051-3209-4728-959d-2090650d7dd3
+
+	column 'Shipper ID'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c470c034-85cf-497b-9525-bf7dfc610d36
+		summarizeBy: none
+		sourceColumn: Shipper ID
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Shipper
+		dataType: string
+		lineageTag: dd20e018-1a1a-40ed-82f8-a91ec8ce5555
+		summarizeBy: none
+		sourceColumn: Shipper
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Shipper = m
+		mode: import
+		queryGroup: '04 Dimensions'
+		source =
+				// Query name : Shipper                Group: 04 Dimensions          Load: ON
+				let
+				    Source = stg_Shippers
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

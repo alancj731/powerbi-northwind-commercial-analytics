@@ -1,0 +1,64 @@
+table 'Country Indicator'
+	lineageTag: 0e097be8-e7b1-4b6a-a08a-33c6bc475468
+
+	column 'Country ISO3'
+		dataType: string
+		lineageTag: 0c4ab0b0-183b-4d3f-b74e-4184a2d659db
+		summarizeBy: none
+		sourceColumn: Country ISO3
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 78a5601f-270a-4ccc-9067-6063d8fb4564
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Indicator Code'
+		dataType: string
+		lineageTag: a68106d4-4893-46ff-935b-67ffe3676f08
+		summarizeBy: none
+		sourceColumn: Indicator Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Indicator Name'
+		dataType: string
+		lineageTag: 200501d6-c2d8-4d82-bdc9-93877acaf004
+		summarizeBy: none
+		sourceColumn: Indicator Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value
+		dataType: double
+		lineageTag: 054e9760-7a45-4eae-b63f-377f6db6f490
+		summarizeBy: sum
+		sourceColumn: Value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Country Indicator' = m
+		mode: import
+		queryGroup: '05 Facts'
+		source =
+				// Query name : Country Indicator      Group: 05 Facts               Load: ON
+				// Grain: Country x Year x Indicator (long format: add indicators without changing the model).
+				// The inner join keeps only countries present in the Country dimension, so the relationship
+				// never meets an unknown key (which would add a "(Blank)" member to Country slicers).
+				let
+				    Joined = Table.NestedJoin(stg_WorldBankIndicators, {"Country ISO3"}, Country, {"Country ISO3"}, "C", JoinKind.Inner),
+				    Removed = Table.RemoveColumns(Joined, {"C"})
+				in
+				    Removed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

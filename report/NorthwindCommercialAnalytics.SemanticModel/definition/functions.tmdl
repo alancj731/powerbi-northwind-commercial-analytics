@@ -1,0 +1,21 @@
+function LatestIndicatorValue =
+		( indicatorCode : STRING ) =>
+		        VAR _ContextYear = MAX ( 'Date'[Year] )
+		        RETURN
+		            SUMX (
+		                VALUES ( 'Country'[Country ISO3] ),
+		                VAR _LatestYear =
+		                    CALCULATE (
+		                        MAX ( 'Country Indicator'[Year] ),
+		                        'Country Indicator'[Indicator Code] = indicatorCode,
+		                        'Country Indicator'[Year] <= _ContextYear
+		                    )
+		                RETURN
+		                    CALCULATE (
+		                        SUM ( 'Country Indicator'[Value] ),
+		                        'Country Indicator'[Indicator Code] = indicatorCode,
+		                        'Country Indicator'[Year] = _LatestYear
+		                    )
+		            )
+	lineageTag: 8ea460ff-73f8-4065-97bc-3ae97e0036ca
+

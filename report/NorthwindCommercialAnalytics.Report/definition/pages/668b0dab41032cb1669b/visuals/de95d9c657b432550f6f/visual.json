@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
-  "name": "e5eed15212ec982b93c5",
+  "name": "de95d9c657b432550f6f",
   "position": {
-    "x": 1236,
-    "y": 12,
-    "z": 8000,
-    "height": 40,
-    "width": 40,
-    "tabOrder": 8000
+    "x": 552,
+    "y": 16,
+    "z": 3000,
+    "height": 32,
+    "width": 32,
+    "tabOrder": 3000
   },
   "visual": {
     "visualType": "actionButton",
@@ -22,23 +22,12 @@
                 }
               }
             },
-            "lineColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#666666'"
-                    }
-                  }
-                }
-              }
-            },
             "image": {
               "image": {
                 "name": {
                   "expr": {
                     "Literal": {
-                      "Value": "'filter.svg'"
+                      "Value": "'close.svg'"
                     }
                   }
                 },
@@ -47,7 +36,7 @@
                     "ResourcePackageItem": {
                       "PackageName": "RegisteredResources",
                       "PackageType": 1,
-                      "ItemName": "filter7021956599858492.svg"
+                      "ItemName": "close18629088350361456.svg"
                     }
                   }
                 },
@@ -84,6 +73,26 @@
       "title": [
         {
           "properties": {
+            "titleWrap": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
             "show": {
               "expr": {
                 "Literal": {
@@ -114,7 +123,14 @@
             "bookmark": {
               "expr": {
                 "Literal": {
-                  "Value": "'13285edf973b3000ddcb'"
+                  "Value": "'3f3a704f089f3b89c431'"
+                }
+              }
+            },
+            "tooltip": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Close'"
                 }
               }
             }
@@ -124,5 +140,6 @@
     },
     "drillFilterOtherVisuals": true
   },
+  "parentGroupName": "f4d104ef6a16fa7710e2",
   "howCreated": "InsertVisualButton"
 }

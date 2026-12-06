@@ -1,0 +1,128 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "b99ee277351de708c853",
+  "position": {
+    "x": 24,
+    "y": 56,
+    "z": 2000,
+    "height": 328,
+    "width": 552,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Data",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI Semibold",
+                      "color": "#191919"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "center"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Northwind Traders is a fictional sample company (Microsoft's Northwind OData service). Its 1996–1998 orders are shifted forward 28 years, so they run from July 2024 to May 2026.",
+                    "textStyle": {
+                      "color": "#191919"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": ""
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Other Sources",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI Semibold",
+                      "color": "#191919"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "center"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Daily exchange rates come from the European Central Bank (Frankfurter API), and population and GDP from the World Bank. Product costs and sales targets are synthetic, because Northwind doesn't include them."
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Currency",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI Semibold",
+                      "color": "#000000"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "center"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Amounts are converted from USD at the daily rate of each transaction. Pick a currency in the filter panel."
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Security",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI Semibold",
+                      "color": "#191919"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "center"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "What you see depends on your role: sales reps see their own team, regional managers their market, and only executives see Profitability."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "parentGroupName": "f4d104ef6a16fa7710e2"
+}

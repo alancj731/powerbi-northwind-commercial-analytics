@@ -1,0 +1,44 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "9f3f1236ebf40ae277a2",
+  "position": {
+    "x": 16,
+    "y": 88,
+    "z": 8000,
+    "height": 72,
+    "width": 1248,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Northwind Traders",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "12pt"
+                    }
+                  },
+                  {
+                    "value": " is a specialty-food distributor selling to 89 customers in 21 countries. This report answers leadership's key questions in one place: are we growing like-for-like and hitting target, are we winning and keeping customers, which products and markets matter, and do we ship on time? Pick a tile below to explore; use the filter button (top right) to change dates, markets or currency.",
+                    "textStyle": {
+                      "fontStyle": "italic",
+                      "fontSize": "12pt"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

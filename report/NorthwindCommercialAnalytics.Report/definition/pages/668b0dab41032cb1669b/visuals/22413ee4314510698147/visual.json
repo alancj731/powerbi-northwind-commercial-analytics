@@ -1,0 +1,97 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "22413ee4314510698147",
+  "position": {
+    "x": 864,
+    "y": 656,
+    "z": 19000,
+    "height": 40,
+    "width": 400,
+    "tabOrder": 19000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Built by Jian Chen · ",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI Semibold",
+                      "color": "#666666"
+                    }
+                  },
+                  {
+                    "value": "GitHub ",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI Semibold",
+                      "color": "#000000"
+                    },
+                    "url": "https://github.com/alancj731/powerbi-northwind-commercial-analytics"
+                  },
+                  {
+                    "value": "· ",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI Semibold",
+                      "color": "#666666"
+                    }
+                  },
+                  {
+                    "value": "LinkedIn",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI Semibold",
+                      "color": "#257de0"
+                    },
+                    "url": "https://www.linkedin.com/in/alanchenjian/"
+                  }
+                ],
+                "horizontalTextAlignment": "right"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -7,7 +7,7 @@
     "z": 8000,
     "height": 40,
     "width": 40,
-    "tabOrder": 12001
+    "tabOrder": 8000
   },
   "visual": {
     "visualType": "actionButton",
@@ -88,6 +88,33 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualLink": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "type": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Bookmark'"
+                }
+              }
+            },
+            "bookmark": {
+              "expr": {
+                "Literal": {
+                  "Value": "'13285edf973b3000ddcb'"
                 }
               }
             }

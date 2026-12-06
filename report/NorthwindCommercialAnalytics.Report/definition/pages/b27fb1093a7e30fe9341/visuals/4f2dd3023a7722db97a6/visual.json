@@ -2,11 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "4f2dd3023a7722db97a6",
   "position": {
-    "x": 4,
-    "y": 320,
+    "x": 4.8048780533132458,
+    "y": 324,
     "z": 4000,
     "height": 120.00000000000003,
-    "width": 243.80952380952382
+    "width": 243.80952380952382,
+    "tabOrder": 9994000
   },
   "visual": {
     "visualType": "slicer",
@@ -80,7 +81,7 @@
                           [
                             {
                               "Literal": {
-                                "Value": "'BRL'"
+                                "Value": "'EUR'"
                               }
                             }
                           ]
@@ -108,6 +109,21 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Currency Slicer'"
                 }
               }
             }

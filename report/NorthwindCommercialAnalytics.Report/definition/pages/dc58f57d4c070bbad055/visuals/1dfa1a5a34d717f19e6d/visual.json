@@ -5,7 +5,7 @@
     "x": 4,
     "y": 36,
     "z": 1000,
-    "height": 80,
+    "height": 91,
     "width": 243.80952380952382,
     "tabOrder": 9997000
   },
@@ -66,7 +66,7 @@
             "endDate": {
               "expr": {
                 "Literal": {
-                  "Value": "datetime'2024-11-30T00:00:00'"
+                  "Value": "datetime'2026-12-31T00:00:00'"
                 }
               }
             }
@@ -103,13 +103,26 @@
                         },
                         "Right": {
                           "Literal": {
-                            "Value": "datetime'2024-12-01T00:00:00'"
+                            "Value": "datetime'2027-01-01T00:00:00'"
                           }
                         }
                       }
                     }
                   }
                 ]
+              }
+            }
+          }
+        }
+      ],
+      "slider": [
+        {
+          "properties": {
+            "handleSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "18D"
+                }
               }
             }
           }

@@ -98,7 +98,7 @@ table Date
 		lineageTag: f57bccdc-a0a8-449f-a642-7f5a512e9a32
 		summarizeBy: none
 		sourceColumn: Year Month
-		sortByColumn: 'Fiscal Month Number'
+		sortByColumn: 'Year Month Number'
 
 		changedProperty = SortByColumn
 

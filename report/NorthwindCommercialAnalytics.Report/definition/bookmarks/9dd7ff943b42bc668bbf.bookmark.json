@@ -175,12 +175,6 @@
               "objects": {}
             }
           },
-          "3dbee66732ac628705fa": {
-            "singleVisual": {
-              "visualType": "actionButton",
-              "objects": {}
-            }
-          },
           "47ecf0d947880ec81e87": {
             "singleVisual": {
               "visualType": "pageNavigator",

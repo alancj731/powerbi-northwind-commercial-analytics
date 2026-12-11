@@ -1318,11 +1318,20 @@ table _Measures
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	/// Dynamic title for the field-parameter chart.
-	measure 'Trend Chart Title' = ```
+	measure 'Trend Chart Title' =
 			
-			        // Use with a field parameter: Format > Title > fx > this measure
-			        "Monthly " & SELECTEDVALUE ( 'Metric Selector'[Metric Selector], "Sales" ) & " vs prior year"
-			```
+			VAR _Metric =
+			    SWITCH (
+			        SELECTEDVALUE ( 'Metric Selector'[Metric Selector Order] ),
+			        0, "Sales",
+			        1, "Orders",
+			        2, "Active Customers",
+			        3, "Avg Order Value",
+			        4, "Quantity",
+			        "Sales"
+			    )
+			RETURN
+			    "Monthly " & _Metric & " vs prior year"
 		displayFolder: 10 UI
 		lineageTag: e9322008-f2e3-4c38-995f-d0db2e749c83
 
@@ -1445,6 +1454,17 @@ table _Measures
 		formatString: #,0
 		displayFolder: 11 Security
 		lineageTag: 09cfaa3b-1ffe-41aa-8fdb-99b505370f60
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Sales vs Target Axis Max' =
+			
+			MAXX (
+			    ALLSELECTED ( 'Date'[Year Month] ),
+			    MAX ( [Sales Amount], [Target Amount] )
+			) * 1.1
+		displayFolder: 10 UI
+		lineageTag: 13584421-e3c6-4998-9b84-d9951da9e701
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 

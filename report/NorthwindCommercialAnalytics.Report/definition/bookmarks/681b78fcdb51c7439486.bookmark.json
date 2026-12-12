@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.2.0/schema.json",
+  "displayName": "Trend – table",
+  "name": "681b78fcdb51c7439486",
+  "options": {
+    "targetVisualNames": [
+      "213cd2ebce514c28825e",
+      "63bfc9e86b44e254a50e"
+    ],
+    "suppressData": true,
+    "preserveNewVisualVisibility": true
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "dc58f57d4c070bbad055",
+    "sections": {
+      "dc58f57d4c070bbad055": {
+        "visualContainers": {
+          "213cd2ebce514c28825e": {
+            "singleVisual": {
+              "visualType": "lineChart",
+              "objects": {},
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "63bfc9e86b44e254a50e": {
+            "singleVisual": {
+              "visualType": "tableEx",
+              "objects": {}
+            }
+          }
+        }
+      }
+    }
+  }
+}

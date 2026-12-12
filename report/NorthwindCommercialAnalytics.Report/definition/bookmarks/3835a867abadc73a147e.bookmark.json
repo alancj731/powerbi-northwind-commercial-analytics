@@ -1,0 +1,76 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.2.0/schema.json",
+  "displayName": "Customers - open",
+  "name": "3835a867abadc73a147e",
+  "options": {
+    "targetVisualNames": [
+      "1d8c469ec3637ddc2d24",
+      "23d8c57990940638bcc7",
+      "2fab0b7f509f8fb02f46",
+      "3b3caa8d0e8b30bf1b3e",
+      "5e19a53f345ee072bd6b",
+      "64af983c16d4b0dadd84",
+      "b4b35f3145f190513d9d",
+      "e77df7b3ff5a2f98be1b"
+    ],
+    "suppressData": true,
+    "preserveNewVisualVisibility": true
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "d1aa4c194b4445843ddd",
+    "sections": {
+      "d1aa4c194b4445843ddd": {
+        "visualContainers": {
+          "1d8c469ec3637ddc2d24": {
+            "singleVisual": {
+              "visualType": "slicer",
+              "objects": {}
+            }
+          },
+          "23d8c57990940638bcc7": {
+            "singleVisual": {
+              "visualType": "slicer",
+              "objects": {}
+            }
+          },
+          "2fab0b7f509f8fb02f46": {
+            "singleVisual": {
+              "visualType": "shape",
+              "objects": {}
+            }
+          },
+          "3b3caa8d0e8b30bf1b3e": {
+            "singleVisual": {
+              "visualType": "slicer",
+              "objects": {}
+            }
+          },
+          "5e19a53f345ee072bd6b": {
+            "singleVisual": {
+              "visualType": "textbox",
+              "objects": {}
+            }
+          },
+          "64af983c16d4b0dadd84": {
+            "singleVisual": {
+              "visualType": "slicer",
+              "objects": {}
+            }
+          },
+          "b4b35f3145f190513d9d": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          }
+        },
+        "visualContainerGroups": {
+          "e77df7b3ff5a2f98be1b": {
+            "isHidden": false
+          }
+        }
+      }
+    }
+  }
+}

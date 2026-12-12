@@ -13,24 +13,6 @@
     "visualType": "pivotTable",
     "query": {
       "queryState": {
-        "Rows": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Customer"
-                    }
-                  },
-                  "Property": "Cohort Month"
-                }
-              },
-              "queryRef": "Customer.Cohort Month",
-              "nativeQueryRef": "Cohort Month"
-            }
-          ]
-        },
         "Columns": {
           "projections": [
             {
@@ -45,7 +27,27 @@
                 }
               },
               "queryRef": "Cohort Offset.Months Since First Order",
-              "nativeQueryRef": "Months Since First Order"
+              "nativeQueryRef": "Months Since First Order",
+              "active": true
+            }
+          ]
+        },
+        "Rows": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Customer"
+                    }
+                  },
+                  "Property": "Cohort Month"
+                }
+              },
+              "queryRef": "Customer.Cohort Month",
+              "nativeQueryRef": "Cohort Month",
+              "active": true
             }
           ]
         },

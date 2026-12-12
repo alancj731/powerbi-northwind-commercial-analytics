@@ -5,44 +5,6 @@
   "displayOption": "FitToPage",
   "height": 720,
   "width": 1280,
-  "objects": {
-    "outspacePane": [
-      {
-        "properties": {
-          "width": {
-            "expr": {
-              "Literal": {
-                "Value": "417L"
-              }
-            }
-          }
-        }
-      }
-    ]
-  },
-  "visibility": "HiddenInViewMode",
-  "type": "Drillthrough",
-  "pageBinding": {
-    "name": "6c51e281b4c7d35b9d59",
-    "type": "Drillthrough",
-    "referenceScope": "Default",
-    "parameters": [
-      {
-        "name": "24332ba99e42bdf46a0c",
-        "boundFilter": "b0c35cd4783e07303ecf",
-        "fieldExpr": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Customer"
-              }
-            },
-            "Property": "Customer Name"
-          }
-        }
-      }
-    ]
-  },
   "filterConfig": {
     "filters": [
       {
@@ -61,5 +23,42 @@
         "howCreated": "Drillthrough"
       }
     ]
-  }
+  },
+  "pageBinding": {
+    "name": "6c51e281b4c7d35b9d59",
+    "type": "Drillthrough",
+    "parameters": [
+      {
+        "name": "24332ba99e42bdf46a0c",
+        "boundFilter": "b0c35cd4783e07303ecf",
+        "fieldExpr": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Customer"
+              }
+            },
+            "Property": "Customer Name"
+          }
+        }
+      }
+    ]
+  },
+  "objects": {
+    "outspacePane": [
+      {
+        "properties": {
+          "width": {
+            "expr": {
+              "Literal": {
+                "Value": "417L"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visibility": "HiddenInViewMode",
+  "type": "Drillthrough"
 }

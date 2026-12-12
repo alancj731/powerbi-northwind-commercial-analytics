@@ -28,8 +28,8 @@
               },
               "queryRef": "Product.Product Name",
               "nativeQueryRef": "Product Name",
-              "displayName": "Pick a product",
-              "active": true
+              "active": true,
+              "displayName": "Pick a product"
             }
           ]
         }
@@ -56,13 +56,6 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "9D"
                 }
               }
             },

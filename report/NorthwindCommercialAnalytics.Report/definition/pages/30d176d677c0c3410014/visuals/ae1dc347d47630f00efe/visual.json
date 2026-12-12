@@ -28,8 +28,8 @@
               },
               "queryRef": "Top N.Top N",
               "nativeQueryRef": "Top N",
-              "displayName": "Show top",
-              "active": true
+              "active": true,
+              "displayName": "Show top"
             }
           ]
         }
@@ -56,13 +56,6 @@
               "expr": {
                 "Literal": {
                   "Value": "true"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "9D"
                 }
               }
             },

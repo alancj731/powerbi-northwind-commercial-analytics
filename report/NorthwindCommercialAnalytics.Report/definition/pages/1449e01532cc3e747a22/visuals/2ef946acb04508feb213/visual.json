@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Employee.Level 1",
-              "nativeQueryRef": "Level 1"
+              "nativeQueryRef": "Level 1",
+              "active": true
             },
             {
               "field": {
@@ -41,7 +42,8 @@
                 }
               },
               "queryRef": "Employee.Level 2",
-              "nativeQueryRef": "Level 2"
+              "nativeQueryRef": "Level 2",
+              "active": false
             },
             {
               "field": {
@@ -55,7 +57,8 @@
                 }
               },
               "queryRef": "Employee.Level 3",
-              "nativeQueryRef": "Level 3"
+              "nativeQueryRef": "Level 3",
+              "active": false
             }
           ]
         },

@@ -27,43 +27,26 @@
                 }
               },
               "queryRef": "Country.Country",
-              "nativeQueryRef": "Country"
+              "nativeQueryRef": "Country",
+              "active": true
             }
           ]
         },
-        "X": {
+        "Play": {
           "projections": [
             {
               "field": {
-                "Measure": {
+                "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "_Measures"
+                      "Entity": "Date"
                     }
                   },
-                  "Property": "GDP per Capita (USD)"
+                  "Property": "Year"
                 }
               },
-              "queryRef": "_Measures.GDP per Capita (USD)",
-              "nativeQueryRef": "GDP per Capita (USD)"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Sales per 1M Population"
-                }
-              },
-              "queryRef": "_Measures.Sales per 1M Population",
-              "nativeQueryRef": "Sales per 1M Population"
+              "queryRef": "Date.Year",
+              "nativeQueryRef": "Year"
             }
           ]
         },
@@ -85,21 +68,40 @@
             }
           ]
         },
-        "Play": {
+        "X": {
           "projections": [
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Date"
+                      "Entity": "_Measures"
                     }
                   },
-                  "Property": "Year"
+                  "Property": "GDP per Capita (USD)"
                 }
               },
-              "queryRef": "Date.Year",
-              "nativeQueryRef": "Year"
+              "queryRef": "_Measures.GDP per Capita (USD)",
+              "nativeQueryRef": "GDP per Capita (USD)",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Sales per 1M Population"
+                }
+              },
+              "queryRef": "_Measures.Sales per 1M Population",
+              "nativeQueryRef": "Sales per 1M Population"
             }
           ]
         }

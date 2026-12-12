@@ -27,43 +27,8 @@
                 }
               },
               "queryRef": "Product.Product Name",
-              "nativeQueryRef": "Product Name"
-            }
-          ]
-        },
-        "X": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Avg Net Unit Price"
-                }
-              },
-              "queryRef": "_Measures.Avg Net Unit Price",
-              "nativeQueryRef": "Avg Net Unit Price"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Quantity"
-                }
-              },
-              "queryRef": "_Measures.Quantity",
-              "nativeQueryRef": "Quantity"
+              "nativeQueryRef": "Product Name",
+              "active": true
             }
           ]
         },
@@ -82,6 +47,43 @@
               },
               "queryRef": "_Measures.Sales Amount",
               "nativeQueryRef": "Sales Amount"
+            }
+          ]
+        },
+        "X": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Avg Net Unit Price"
+                }
+              },
+              "queryRef": "_Measures.Avg Net Unit Price",
+              "nativeQueryRef": "Avg Net Unit Price",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Quantity"
+                }
+              },
+              "queryRef": "_Measures.Quantity",
+              "nativeQueryRef": "Quantity"
             }
           ]
         }

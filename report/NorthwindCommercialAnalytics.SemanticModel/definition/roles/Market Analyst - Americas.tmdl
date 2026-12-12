@@ -1,0 +1,28 @@
+role 'Market Analyst - Americas'
+	modelPermission: read
+
+	tablePermission Customer = Customer[Market] IN { "North America", "Latin America" }
+
+	tablePermission Country = 'Country'[Market] IN { "North America", "Latin America" }
+
+	tablePermission Targets = FALSE ()
+
+	tablePermission 'Security User' = FALSE ()
+
+	tablePermission Employee
+
+		columnPermission 'Birth Date' = none
+
+		columnPermission 'Home Phone' = none
+
+		columnPermission Address = none
+
+	tablePermission 'Product Cost'
+		metadataPermission: none
+
+	tablePermission Sales
+
+		columnPermission 'Cost Amount' = none
+
+	annotation PBI_Id = a05f623298fb44d5910574b12f0f5406
+

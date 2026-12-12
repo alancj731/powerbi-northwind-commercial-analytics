@@ -1,0 +1,28 @@
+role 'Market Analyst - Europe'
+	modelPermission: read
+
+	tablePermission Customer = Customer[Market] = "Europe"
+
+	tablePermission Country = 'Country'[Market] = "Europe"
+
+	tablePermission Targets = FALSE ()
+
+	tablePermission 'Security User' = FALSE ()
+
+	tablePermission Employee
+
+		columnPermission 'Birth Date' = none
+
+		columnPermission 'Home Phone' = none
+
+		columnPermission Address = none
+
+	tablePermission 'Product Cost'
+		metadataPermission: none
+
+	tablePermission Sales
+
+		columnPermission 'Cost Amount' = none
+
+	annotation PBI_Id = 311b8f3f5b7345fdb7c7113ce4dda012
+

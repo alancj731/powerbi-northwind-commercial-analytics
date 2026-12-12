@@ -3,11 +3,11 @@
   "name": "b38cba82e0d407df16b1",
   "position": {
     "x": 648,
-    "y": 192,
-    "z": 10300,
-    "height": 120,
+    "y": 184,
+    "z": 9000,
+    "height": 60,
     "width": 616,
-    "tabOrder": 10300
+    "tabOrder": 9000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -29,21 +29,6 @@
               "queryRef": "_Measures.Visible Markets",
               "nativeQueryRef": "Visible Markets",
               "displayName": "Markets you can see"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Visible Employees"
-                }
-              },
-              "queryRef": "_Measures.Visible Employees",
-              "nativeQueryRef": "Visible Employees",
-              "displayName": "Sales people you can see"
             }
           ]
         }
@@ -113,7 +98,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'The markets and the sales people that row-level security lets you see.'"
+                  "Value": "'The markets that row-level security lets you see.'"
                 }
               }
             }

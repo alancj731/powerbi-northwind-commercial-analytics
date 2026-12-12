@@ -4,10 +4,10 @@
   "position": {
     "x": 648,
     "y": 80,
-    "z": 10200,
-    "height": 104,
+    "z": 8000,
+    "height": 100,
     "width": 616,
-    "tabOrder": 10200
+    "tabOrder": 8000
   },
   "visual": {
     "visualType": "cardVisual",
@@ -44,21 +44,6 @@
               "queryRef": "_Measures.Current Employee",
               "nativeQueryRef": "Current Employee",
               "displayName": "Mapped employee"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Visible Sales Rows"
-                }
-              },
-              "queryRef": "_Measures.Visible Sales Rows",
-              "nativeQueryRef": "Visible Sales Rows",
-              "displayName": "Sales rows you can see"
             }
           ]
         }

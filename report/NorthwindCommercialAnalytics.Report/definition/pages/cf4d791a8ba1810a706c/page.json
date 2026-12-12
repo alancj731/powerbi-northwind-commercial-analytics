@@ -5,6 +5,11 @@
   "displayOption": "FitToPage",
   "height": 240,
   "width": 320,
+  "pageBinding": {
+    "name": "9e2ef55f9a3cb0729d68",
+    "type": "Tooltip",
+    "parameters": []
+  },
   "objects": {
     "outspacePane": [
       {
@@ -45,9 +50,5 @@
     ]
   },
   "visibility": "HiddenInViewMode",
-  "type": "Tooltip",
-  "pageBinding": {
-    "name": "9e2ef55f9a3cb0729d68",
-    "type": "Tooltip"
-  }
+  "type": "Tooltip"
 }

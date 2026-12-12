@@ -4,10 +4,10 @@
   "position": {
     "x": 16,
     "y": 80,
-    "z": 10100,
+    "z": 7000,
     "height": 624,
     "width": 616,
-    "tabOrder": 10100
+    "tabOrder": 7000
   },
   "visual": {
     "visualType": "textbox",
@@ -43,12 +43,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "10pt",
-                      "color": "#191919"
-                    }
+                    "value": ""
                   }
                 ]
               },
@@ -115,12 +110,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "10pt",
-                      "color": "#191919"
-                    }
+                    "value": ""
                   }
                 ]
               },
@@ -163,12 +153,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "10pt",
-                      "color": "#191919"
-                    }
+                    "value": ""
                   }
                 ]
               },
@@ -211,12 +196,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "",
-                    "textStyle": {
-                      "fontFamily": "Segoe UI",
-                      "fontSize": "10pt",
-                      "color": "#191919"
-                    }
+                    "value": ""
                   }
                 ]
               },

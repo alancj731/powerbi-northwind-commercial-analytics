@@ -80,14 +80,14 @@
           "type": "Image"
         },
         {
-          "name": "Northwind_Portfolio21745192947129044.json",
-          "path": "Northwind_Portfolio21745192947129044.json",
-          "type": "CustomTheme"
-        },
-        {
           "name": "model7195197518939510.png",
           "path": "model7195197518939510.png",
           "type": "Image"
+        },
+        {
+          "name": "Northwind_Portfolio21745192947129044.json",
+          "path": "Northwind_Portfolio21745192947129044.json",
+          "type": "CustomTheme"
         }
       ]
     }

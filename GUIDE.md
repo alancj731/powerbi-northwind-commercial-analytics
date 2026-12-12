@@ -555,9 +555,6 @@ stock status, its rank and ABC class, and a monthly sales sparkline.
 coloured YoY and three category bars. Months before Jul 2025 have no prior year, so those two values are blank. Hover
 *Côte de Blaye* (all dates, USD): rank 1, class A, the same as the ABC table.
 
-💡 Editing the PBIR files by hand? *Report page* is saved as `visualTooltip.type = 'Canvas'`, with `section` set to the
-tooltip page's name. `'ReportPage'` passes schema validation, but Desktop ignores it and shows the default tooltip.
-
 ### 6.11 About & Security
 - A text box with the business context, the data-source attribution (World Bank CC BY 4.0, ECB rates via Frankfurter,
   Northwind sample data, synthetic costs/targets), the +28-year date shift, a summary of the security model and a link to

@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "b99ee277351de708c853",
   "position": {
-    "x": 24,
+    "x": 34,
     "y": 56,
     "z": 2000,
     "height": 328,
@@ -22,6 +22,7 @@
                     "value": "Data",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
+                      "fontSize": "11pt",
                       "color": "#191919"
                     }
                   }
@@ -31,10 +32,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Northwind Traders is a fictional sample company (Microsoft's Northwind OData service). Its 1996–1998 orders are shifted forward 28 years, so they run from July 2024 to May 2026.",
-                    "textStyle": {
-                      "color": "#191919"
-                    }
+                    "value": "Northwind Traders is a fictional sample company (Microsoft's Northwind OData service). Its 1996–1998 orders are shifted forward 28 years, so they run from July 2024 to May 2026."
                   }
                 ]
               },
@@ -51,6 +49,7 @@
                     "value": "Other Sources",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
+                      "fontSize": "11pt",
                       "color": "#191919"
                     }
                   }
@@ -70,6 +69,7 @@
                     "value": "Currency",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
+                      "fontSize": "11pt",
                       "color": "#000000"
                     }
                   }
@@ -89,6 +89,7 @@
                     "value": "Security",
                     "textStyle": {
                       "fontFamily": "Segoe UI Semibold",
+                      "fontSize": "11pt",
                       "color": "#191919"
                     }
                   }
@@ -109,6 +110,19 @@
     },
     "visualContainerObjects": {
       "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
         {
           "properties": {
             "show": {

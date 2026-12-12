@@ -4,6 +4,7 @@
   "name": "3f3a704f089f3b89c431",
   "options": {
     "targetVisualNames": [],
+    "suppressData": true,
     "preserveNewVisualVisibility": true
   },
   "explorationState": {
@@ -12,6 +13,76 @@
     "sections": {
       "668b0dab41032cb1669b": {
         "visualContainers": {
+          "0c0ff7a9409439f09c9c": {
+            "filters": {
+              "byExpr": [
+                {
+                  "name": "d2d9623a209328f6a16f",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Sales Amount"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "c0d71dfd5764098fece4",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Orders"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "afa38e4f0b80758866d2",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "Active Customers"
+                    }
+                  },
+                  "howCreated": 0
+                },
+                {
+                  "name": "150805db042bae8383dc",
+                  "type": "Advanced",
+                  "expression": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Measures"
+                        }
+                      },
+                      "Property": "On-Time Ship %"
+                    }
+                  },
+                  "howCreated": 0
+                }
+              ]
+            },
+            "singleVisual": {
+              "visualType": "cardVisual",
+              "objects": {}
+            }
+          },
           "17f7c9340b63e5c138f4": {
             "singleVisual": {
               "visualType": "shape",
@@ -24,11 +95,23 @@
               "objects": {}
             }
           },
+          "22413ee4314510698147": {
+            "singleVisual": {
+              "visualType": "textbox",
+              "objects": {}
+            }
+          },
+          "4c82f941498a2027c4b3": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
           "51f242b8d17a9e6d0f4d": {
             "filters": {
               "byExpr": [
                 {
-                  "name": "26609bf17fb60fdeb6ce",
+                  "name": "66dda774e4c818a4613f",
                   "type": "Advanced",
                   "expression": {
                     "Measure": {
@@ -55,9 +138,51 @@
               "objects": {}
             }
           },
+          "6311ed43501a19b1dd04": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
+          "6685a02d72b0af4169c8": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
+          "71325b76a9a4ee5bfdda": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
           "8b69376ff9cd45fee681": {
             "singleVisual": {
               "visualType": "pageNavigator",
+              "objects": {}
+            }
+          },
+          "9f3f1236ebf40ae277a2": {
+            "singleVisual": {
+              "visualType": "textbox",
+              "objects": {}
+            }
+          },
+          "a384f33b8ad04518ffe9": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
+          "b0db6133b35b90cc3ff9": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
+          "b4f1eef4b6c1e4edceb9": {
+            "singleVisual": {
+              "visualType": "actionButton",
               "objects": {}
             }
           },
@@ -67,11 +192,17 @@
               "objects": {}
             }
           },
+          "c6827ef94cd9b897a882": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
           "c7d40822d226d4499060": {
             "filters": {
               "byExpr": [
                 {
-                  "name": "53fd4d9b8102bd6dd765",
+                  "name": "c7b8a783608aa6c36d08",
                   "type": "Advanced",
                   "expression": {
                     "Measure": {
@@ -108,7 +239,7 @@
             "filters": {
               "byExpr": [
                 {
-                  "name": "8ce12a0538c98b858b80",
+                  "name": "8e3bd0fd898ee218de86",
                   "type": "Categorical",
                   "expression": {
                     "Column": {
@@ -225,151 +356,15 @@
               "objects": {}
             }
           },
-          "9f3f1236ebf40ae277a2": {
-            "singleVisual": {
-              "visualType": "textbox",
-              "objects": {}
-            }
-          },
-          "0c0ff7a9409439f09c9c": {
-            "filters": {
-              "byExpr": [
-                {
-                  "name": "18cfa0297a616df228ba",
-                  "type": "Advanced",
-                  "expression": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Measures"
-                        }
-                      },
-                      "Property": "Sales Amount"
-                    }
-                  },
-                  "howCreated": 0
-                },
-                {
-                  "name": "4b1a0c62a63aa6705270",
-                  "type": "Advanced",
-                  "expression": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Measures"
-                        }
-                      },
-                      "Property": "Orders"
-                    }
-                  },
-                  "howCreated": 0
-                },
-                {
-                  "name": "67ff01d364bcd5c906f8",
-                  "type": "Advanced",
-                  "expression": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Measures"
-                        }
-                      },
-                      "Property": "Active Customers"
-                    }
-                  },
-                  "howCreated": 0
-                },
-                {
-                  "name": "e04c21960c266a87bf6c",
-                  "type": "Advanced",
-                  "expression": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Entity": "_Measures"
-                        }
-                      },
-                      "Property": "On-Time Ship %"
-                    }
-                  },
-                  "howCreated": 0
-                }
-              ]
-            },
-            "singleVisual": {
-              "visualType": "cardVisual",
-              "objects": {}
-            }
-          },
-          "b4f1eef4b6c1e4edceb9": {
-            "singleVisual": {
-              "visualType": "actionButton",
-              "objects": {}
-            }
-          },
-          "a384f33b8ad04518ffe9": {
-            "singleVisual": {
-              "visualType": "actionButton",
-              "objects": {}
-            }
-          },
-          "f513229be0124ae6b946": {
-            "singleVisual": {
-              "visualType": "actionButton",
-              "objects": {}
-            }
-          },
-          "6685a02d72b0af4169c8": {
-            "singleVisual": {
-              "visualType": "actionButton",
-              "objects": {}
-            }
-          },
-          "c6827ef94cd9b897a882": {
-            "singleVisual": {
-              "visualType": "actionButton",
-              "objects": {}
-            }
-          },
-          "71325b76a9a4ee5bfdda": {
-            "singleVisual": {
-              "visualType": "actionButton",
-              "objects": {}
-            }
-          },
-          "b0db6133b35b90cc3ff9": {
-            "singleVisual": {
-              "visualType": "actionButton",
-              "objects": {}
-            }
-          },
-          "6311ed43501a19b1dd04": {
-            "singleVisual": {
-              "visualType": "actionButton",
-              "objects": {}
-            }
-          },
-          "4c82f941498a2027c4b3": {
-            "singleVisual": {
-              "visualType": "actionButton",
-              "objects": {}
-            }
-          },
-          "22413ee4314510698147": {
-            "singleVisual": {
-              "visualType": "textbox",
-              "objects": {}
-            }
-          },
           "b99ee277351de708c853": {
             "singleVisual": {
               "visualType": "textbox",
               "objects": {}
             }
           },
-          "f33d855e78f547adb7d3": {
+          "d6a870bcd5c0b285df6a": {
             "singleVisual": {
-              "visualType": "textbox",
+              "visualType": "shape",
               "objects": {}
             }
           },
@@ -379,9 +374,15 @@
               "objects": {}
             }
           },
-          "d6a870bcd5c0b285df6a": {
+          "f33d855e78f547adb7d3": {
             "singleVisual": {
-              "visualType": "shape",
+              "visualType": "textbox",
+              "objects": {}
+            }
+          },
+          "f513229be0124ae6b946": {
+            "singleVisual": {
+              "visualType": "actionButton",
               "objects": {}
             }
           }

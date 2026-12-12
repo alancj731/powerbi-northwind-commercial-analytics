@@ -4,10 +4,10 @@
   "position": {
     "x": 648,
     "y": 200,
-    "z": 12000,
+    "z": 10000,
     "height": 200,
     "width": 616,
-    "tabOrder": 11000
+    "tabOrder": 10000
   },
   "visual": {
     "visualType": "lineClusteredColumnComboChart",
@@ -222,6 +222,27 @@
                   "Value": "5D"
                 }
               }
+            },
+            "lineStyle": {
+              "expr": {
+                "Literal": {
+                  "Value": "'dashed'"
+                }
+              }
+            },
+            "strokeShow": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "strokeWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "2D"
+                }
+              }
             }
           }
         }
@@ -319,7 +340,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Monthly sales columns compared with target line'"
+                  "Value": "'Line chart comparing the selected metric each month with the same month a year earlier (solid line current, dashed line prior year). Change the metric with the dropdown in the chart''s top-right corner.'"
                 }
               }
             }

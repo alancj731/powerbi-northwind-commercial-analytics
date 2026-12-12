@@ -4,10 +4,10 @@
   "position": {
     "x": 16,
     "y": 200,
-    "z": 10000,
+    "z": 8000,
     "height": 200,
     "width": 616,
-    "tabOrder": 9000
+    "tabOrder": 8000
   },
   "visual": {
     "visualType": "lineChart",
@@ -60,12 +60,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Sales Amount"
+                  "Property": "Orders"
                 }
               },
-              "queryRef": "_Measures.Sales Amount",
-              "nativeQueryRef": "Sales",
-              "displayName": "Sales"
+              "queryRef": "_Measures.Orders",
+              "nativeQueryRef": "Orders",
+              "displayName": "Orders"
             }
           ],
           "fieldParameters": [
@@ -256,20 +256,6 @@
             }
           ]
         }
-      },
-      {
-        "name": "16eb7c4f46fca3400a93",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Date"
-              }
-            },
-            "Property": "Year Month"
-          }
-        },
-        "type": "Categorical"
       }
     ]
   }

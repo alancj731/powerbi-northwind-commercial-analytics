@@ -6,13 +6,48 @@ security. It's published to the Power BI service as a secured report, dashboard 
 
 > Build it yourself with **[GUIDE.md](GUIDE.md)**, which goes phase by phase with a checkpoint after every step.
 
-> 📸 *Screenshots will be added when the report is complete (see GUIDE.md, Phase 10).*
+![Executive Summary](assets/screenshots/report/02-executive.png)
 
-<!-- Phase 10: save the PNGs to assets/screenshots/, delete the note above, and uncomment this table.
-| Executive Summary | Customers | Markets |
-|---|---|---|
-| ![Executive](assets/screenshots/02-executive.png) | ![Customers](assets/screenshots/04-customers.png) | ![Markets](assets/screenshots/06-markets.png) |
--->
+<details>
+<summary><b>More pages</b> (click to expand)</summary>
+
+**Sales Trends**
+
+![Sales Trends](assets/screenshots/report/03-sales-trends.png)
+
+**Customers**
+
+![Customers](assets/screenshots/report/04-customers.png)
+
+**Products & Basket**
+
+![Products & Basket](assets/screenshots/report/05-products-basket.png)
+
+**Markets**
+
+![Markets](assets/screenshots/report/06-markets.png)
+
+**Sales Team**
+
+![Sales Team](assets/screenshots/report/07-sales-team.png)
+
+**Operations**
+
+![Operations](assets/screenshots/report/08-operations.png)
+
+**Profitability**
+
+![Profitability](assets/screenshots/report/09-profitability.png)
+
+**Customer Detail (drillthrough)**
+
+![Customer Detail (drillthrough)](assets/screenshots/report/10-customer-detail.png)
+
+**About & Security**
+
+![About & Security](assets/screenshots/report/13-about-security.png)
+
+</details>
 
 
 ---
@@ -183,7 +218,7 @@ Test matrix with expected numbers per role: [docs/security-model.md](docs/securi
 ├── scripts/                    ← data generator, expected-value checker, API test (PowerShell),
 │                                  Tabular Editor script for measure properties
 ├── report/                     ← the Power BI project (.pbip, TMDL + PBIR) is saved here
-└── assets/screenshots/
+└── assets/screenshots/         ← report/ (page PNGs), models/ (diagrams), security/ (RLS tests)
 ```
 
 ## Tech stack

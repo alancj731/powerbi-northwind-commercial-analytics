@@ -9,13 +9,19 @@
 DEFINE
     // ---------------------------------------------------------------- labels & titles
     MEASURE '_Measures'[Selected Period Label] =
-        VAR _First = MIN ( 'Date'[Date] )
-        VAR _Last = MIN ( MAX ( 'Date'[Date] ), [Last Sale Date] )
-        VAR _FirstLabel = FORMAT ( _First, "mmm yyyy", "en-US" )
-        VAR _LastLabel = FORMAT ( _Last, "mmm yyyy", "en-US" )
+        // Clamped to the sales history, so an unfiltered page says Jul 2024 - May 2026, not the whole Date table.
+        VAR _MinDate = MIN ( 'Date'[Date] )
+        VAR _MaxDate = MAX ( 'Date'[Date] )
+        VAR _First = MAX ( _MinDate, CALCULATE ( MIN ( Sales[Order Date] ), REMOVEFILTERS () ) )
+        VAR _Last = MIN ( _MaxDate, [Last Sale Date] )
+        // A range with no sales at all (before the first or after the last order) keeps the selected dates.
+        VAR _From = IF ( _First <= _Last, _First, _MinDate )
+        VAR _To = IF ( _First <= _Last, _Last, _MaxDate )
+        VAR _FromLabel = FORMAT ( _From, "mmm yyyy", "en-US" )
+        VAR _ToLabel = FORMAT ( _To, "mmm yyyy", "en-US" )
         RETURN
             // a single month (e.g. in a report-page tooltip) shows once
-            IF ( _FirstLabel = _LastLabel, _FirstLabel, _FirstLabel & " – " & _LastLabel )
+            IF ( _FromLabel = _ToLabel, _FromLabel, _FromLabel & " – " & _ToLabel )
 
     MEASURE '_Measures'[Page Subtitle] =
         [Selected Period Label] & "  ·  Amounts in " & [Selected Currency]

@@ -237,7 +237,7 @@ Create the two queries from `06_quality/`.
 
 ### 2.8 Document and load
 
-1. **View → Query dependencies** → screenshot → `assets/screenshots/query-dependencies.png`.
+1. **View → Query dependencies** → screenshot → `assets/screenshots/models/query-dependencies.png`.
 2. **Close & Apply**.
 
 ```powershell
@@ -292,7 +292,7 @@ Andrew Fuller's levels are all *Andrew Fuller*.
 ### 3.6 Diagram layouts
 
 In Model view, add layouts (the **+** tab at the bottom): *Sales star* (Sales + its dimensions), *Targets & FX*,
-*Helpers & security*. Screenshot *Sales star* → `assets/screenshots/model.png`.
+*Helpers & security*. Screenshot *Sales star* → `assets/screenshots/models/model.png`.
 
 ✅ **Checkpoint:** DAX query view → paste [`dax/14_validation_queries.dax`](dax/14_validation_queries.dax) → **select
 only section 1** (row counts) → Run. Sales 2,155 · Customer 91 · Date 1,096 · Targets 1,728 · FX Rate 8,768.
@@ -560,8 +560,9 @@ coloured YoY and three category bars. Months before Jul 2025 have no prior year,
   Northwind sample data, synthetic costs/targets), the +28-year date shift, a summary of the security model and a link to
   the repo.
 - New card visuals with the security helpers from `13_measures_ui_and_security.dax`: `[Current User]`,
-  `[Current Employee]`, `[Visible Sales Rows]`, `[Visible Markets]`, `[Visible Employees]`. Turn on word wrap for the values,
-  because the two *Visible* lists are long.
+  `[Current Employee]`, `[Visible Sales Rows]`, `[Visible Markets]`, `[Visible Employees]`, plus `[Sales Amount]`, the number
+  Phase 7 checks for each role. Turn on word wrap for the values and give each long value its own row, because the sign-in
+  name and the employee list are long. Set display units to *None* for the two numbers: the new card visual shows 2,155 as *2K*.
 - The model diagram: **Insert → Image** → `assets/screenshots/models/model.png`, scaling *Fit*.
 
 ✅ **Checkpoint:** as yourself, the cards show your sign-in, every market and every employee. Phase 7 uses this page to
@@ -607,7 +608,8 @@ No TMDL view in your build? Use the Option B steps in `dax/security/README.md`
 | Americas analyst | ☑ Market Analyst - Americas | **491,218.48** |
 | OLS | any non-executive role | Profitability page: *"field doesn't exist"* errors. `Product Cost` and `Employee[Birth Date]` are gone from the Data pane |
 
-Screenshot the *About & Security* page for each test → `assets/screenshots/rls-*.png`. That's your evidence.
+Screenshot the *About & Security* page for each test → `assets/screenshots/security/rls-*.png` (for example
+`rls-steven.png`). That's your evidence.
 
 💡 Talking points: *fails closed*, *hierarchical RLS with PATH*, *secure dimensions not just facts*, *measures inherit OLS*,
 *one user one role*.
@@ -691,8 +693,10 @@ Workspace → **Create app**:
 
 ## Phase 10: Showcase it
 
-1. **Screenshots** of every page (1280 × 720) → `assets/screenshots/NN-page.png` (at least `02-executive.png`,
-   `04-customers.png`, `06-markets.png`). In `README.md`, delete the 📸 note and uncomment the screenshot table below it.
+1. **Screenshots** of every page (1280 × 720) → `assets/screenshots/report/NN-page.png`, numbered in page order from
+   `01-home.png` to `13-about-security.png` (at least `02-executive.png`, `04-customers.png`, `06-markets.png`).
+   In `README.md`, show the Executive Summary full width and the other pages in a collapsible *More pages* section.
+   Side-by-side images are too small to read.
 2. **GIF** (ScreenToGif): field-parameter switching, the currency switch, drillthrough, and the RLS *View as* comparison.
 3. **Export → PDF** of the report for people without a Power BI license.
 4. ⚠️ **Don't use *Publish to web***. It makes the report public and anonymous, and it would expose the content your

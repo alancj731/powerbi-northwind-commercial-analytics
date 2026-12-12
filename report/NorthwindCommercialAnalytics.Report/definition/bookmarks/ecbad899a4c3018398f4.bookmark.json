@@ -132,12 +132,6 @@
               "objects": {}
             }
           },
-          "5d3e44e1f6432c561cf7": {
-            "singleVisual": {
-              "visualType": "actionButton",
-              "objects": {}
-            }
-          },
           "6311ed43501a19b1dd04": {
             "singleVisual": {
               "visualType": "actionButton",
@@ -220,18 +214,6 @@
             },
             "singleVisual": {
               "visualType": "cardVisual",
-              "objects": {}
-            }
-          },
-          "2b8412b4f5cc280ca794": {
-            "singleVisual": {
-              "visualType": "textbox",
-              "objects": {}
-            }
-          },
-          "590a3bed18ec48a5540a": {
-            "singleVisual": {
-              "visualType": "shape",
               "objects": {}
             }
           },
@@ -347,13 +329,10 @@
                     }
                   }
                 ]
+              },
+              "display": {
+                "mode": "hidden"
               }
-            }
-          },
-          "e92001c8a448add63b7d": {
-            "singleVisual": {
-              "visualType": "actionButton",
-              "objects": {}
             }
           },
           "b99ee277351de708c853": {
@@ -388,9 +367,6 @@
           }
         },
         "visualContainerGroups": {
-          "f49aac1a451b369672f6": {
-            "isHidden": true
-          },
           "f4d104ef6a16fa7710e2": {
             "isHidden": false
           }

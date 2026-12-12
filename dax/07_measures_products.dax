@@ -39,6 +39,32 @@ DEFINE
                 "C"
             )
 
+    MEASURE '_Measures'[Product Sales Rank (All Products)] =
+        // Tooltip-safe rank. In a report-page tooltip the hovered product is the only product
+        // ALLSELECTED sees, and Product Name isn't in scope, so [Product Sales Rank] can't be used there.
+        // ALL on the product column ranks against every product; date, market and category filters still apply.
+        VAR _Sales = [Sales Amount]
+        RETURN
+            IF (
+                HASONEVALUE ( 'Product'[Product Name] ) && NOT ISBLANK ( _Sales ),
+                RANKX ( ALL ( 'Product'[Product Name] ), [Sales Amount], _Sales, DESC, DENSE )
+            )
+
+    MEASURE '_Measures'[ABC Class (All Products)] =
+        // Same thresholds as [ABC Class], cumulative share over ALL products instead of ALLSELECTED.
+        VAR _CurrentSales = [Sales Amount]
+        VAR _AllProducts = ADDCOLUMNS ( ALL ( 'Product'[Product Name] ), "@Sales", [Sales Amount] )
+        VAR _Share =
+            IF (
+                HASONEVALUE ( 'Product'[Product Name] ) && NOT ISBLANK ( _CurrentSales ),
+                DIVIDE (
+                    SUMX ( FILTER ( _AllProducts, [@Sales] >= _CurrentSales ), [@Sales] ),
+                    SUMX ( _AllProducts, [@Sales] )
+                )
+            )
+        RETURN
+            SWITCH ( TRUE (), ISBLANK ( _Share ), BLANK (), _Share <= 0.80, "A", _Share <= 0.95, "B", "C" )
+
     // ---------------------------------------------------------------- Top N + Others
     // Visual axis = 'Product Ranking Axis'[Product Name] (disconnected), value = this measure.
     MEASURE '_Measures'[Sales (Top N + Others)] =
@@ -108,6 +134,7 @@ DEFINE
         )
 
 // Expected (USD, all years): #1 Côte de Blaye 141,396.73 ; #2 Thüringer Rostbratwurst 80,368.67
+// "Rank (all)" counts 1, 2, 3 ... and "ABC (all)" equals "ABC": the (All Products) versions only differ inside tooltips.
 EVALUATE
 TOPN (
     10,
@@ -115,7 +142,9 @@ TOPN (
         'Product'[Product Name],
         "Sales", [Sales Amount],
         "Cumulative %", [Product Cumulative Share %],
-        "ABC", [ABC Class]
+        "ABC", [ABC Class],
+        "Rank (all)", [Product Sales Rank (All Products)],
+        "ABC (all)", [ABC Class (All Products)]
     ),
     [Sales], DESC
 )

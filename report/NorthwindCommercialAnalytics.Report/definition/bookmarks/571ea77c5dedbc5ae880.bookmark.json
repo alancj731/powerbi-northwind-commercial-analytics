@@ -1,0 +1,55 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.2.0/schema.json",
+  "displayName": "Security - close",
+  "name": "571ea77c5dedbc5ae880",
+  "options": {
+    "targetVisualNames": [
+      "4752df20e04b62e12102",
+      "eb4ce476c935bf49b545",
+      "fcb1cde47d08fea00b22",
+      "fd84893f011d3405e4b9",
+      "8101cbcbdac874f4404d"
+    ],
+    "suppressData": true,
+    "preserveNewVisualVisibility": true
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "660aba5965cb85ce182c",
+    "sections": {
+      "660aba5965cb85ce182c": {
+        "visualContainers": {
+          "4752df20e04b62e12102": {
+            "singleVisual": {
+              "visualType": "actionButton",
+              "objects": {}
+            }
+          },
+          "eb4ce476c935bf49b545": {
+            "singleVisual": {
+              "visualType": "slicer",
+              "objects": {}
+            }
+          },
+          "fcb1cde47d08fea00b22": {
+            "singleVisual": {
+              "visualType": "textbox",
+              "objects": {}
+            }
+          },
+          "fd84893f011d3405e4b9": {
+            "singleVisual": {
+              "visualType": "shape",
+              "objects": {}
+            }
+          }
+        },
+        "visualContainerGroups": {
+          "8101cbcbdac874f4404d": {
+            "isHidden": true
+          }
+        }
+      }
+    }
+  }
+}

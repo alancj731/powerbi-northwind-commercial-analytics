@@ -4,13 +4,14 @@
   "position": {
     "x": 1008.1951219466868,
     "y": 76,
-    "z": 7000,
+    "z": 30000,
     "height": 164,
     "width": 254,
-    "tabOrder": 0
+    "tabOrder": 30000
   },
   "visualGroup": {
     "displayName": "Filter Panel",
     "groupMode": "ScaleMode"
-  }
+  },
+  "isHidden": true
 }

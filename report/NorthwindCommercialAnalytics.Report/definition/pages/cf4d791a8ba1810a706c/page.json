@@ -3,8 +3,8 @@
   "name": "cf4d791a8ba1810a706c",
   "displayName": "TT Product",
   "displayOption": "FitToPage",
-  "height": 720,
-  "width": 1280,
+  "height": 240,
+  "width": 320,
   "objects": {
     "outspacePane": [
       {
@@ -18,7 +18,36 @@
           }
         }
       }
+    ],
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#ffffff'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
     ]
   },
-  "visibility": "HiddenInViewMode"
+  "visibility": "HiddenInViewMode",
+  "type": "Tooltip",
+  "pageBinding": {
+    "name": "9e2ef55f9a3cb0729d68",
+    "type": "Tooltip"
+  }
 }

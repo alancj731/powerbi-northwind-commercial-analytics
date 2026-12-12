@@ -3,8 +3,8 @@
   "name": "de469dd1e36b4187fde9",
   "displayName": "TT Month",
   "displayOption": "FitToPage",
-  "height": 720,
-  "width": 1280,
+  "height": 240,
+  "width": 320,
   "objects": {
     "outspacePane": [
       {
@@ -18,7 +18,36 @@
           }
         }
       }
+    ],
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#ffffff'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
     ]
   },
-  "visibility": "HiddenInViewMode"
+  "visibility": "HiddenInViewMode",
+  "type": "Tooltip",
+  "pageBinding": {
+    "name": "f7f9f76ed9c84f04cd7b",
+    "type": "Tooltip"
+  }
 }

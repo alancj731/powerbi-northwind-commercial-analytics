@@ -208,12 +208,6 @@
               }
             }
           },
-          "9ee8656b2ffe316f62fd": {
-            "singleVisual": {
-              "visualType": "actionButton",
-              "objects": {}
-            }
-          },
           "e58f5c14d5059fc5ac9e": {
             "singleVisual": {
               "visualType": "shape",

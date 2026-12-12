@@ -11,8 +11,11 @@ DEFINE
     MEASURE '_Measures'[Selected Period Label] =
         VAR _First = MIN ( 'Date'[Date] )
         VAR _Last = MIN ( MAX ( 'Date'[Date] ), [Last Sale Date] )
+        VAR _FirstLabel = FORMAT ( _First, "mmm yyyy", "en-US" )
+        VAR _LastLabel = FORMAT ( _Last, "mmm yyyy", "en-US" )
         RETURN
-            FORMAT ( _First, "mmm yyyy", "en-US" ) & " – " & FORMAT ( _Last, "mmm yyyy", "en-US" )
+            // a single month (e.g. in a report-page tooltip) shows once
+            IF ( _FirstLabel = _LastLabel, _FirstLabel, _FirstLabel & " – " & _LastLabel )
 
     MEASURE '_Measures'[Page Subtitle] =
         [Selected Period Label] & "  ·  Amounts in " & [Selected Currency]

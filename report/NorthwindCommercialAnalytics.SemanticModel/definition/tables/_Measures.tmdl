@@ -642,6 +642,47 @@ table _Measures
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
+	/// Rank among all products, ignoring the product filter itself: for report-page tooltips.
+	measure 'Product Sales Rank (All Products)' = ```
+			
+			        // Tooltip-safe rank. In a report-page tooltip the hovered product is the only product
+			        // ALLSELECTED sees, and Product Name isn't in scope, so [Product Sales Rank] can't be used there.
+			        // ALL on the product column ranks against every product; date, market and category filters still apply.
+			        VAR _Sales = [Sales Amount]
+			        RETURN
+			            IF (
+			                HASONEVALUE ( 'Product'[Product Name] ) && NOT ISBLANK ( _Sales ),
+			                RANKX ( ALL ( 'Product'[Product Name] ), [Sales Amount], _Sales, DESC, DENSE )
+			            )
+			```
+		formatString: #,0
+		displayFolder: 05 Products
+		lineageTag: 23c692ab-1245-44aa-8045-0db22cc3c9bd
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// ABC class against all products, ignoring the product filter itself: for report-page tooltips.
+	measure 'ABC Class (All Products)' = ```
+			
+			        // Same thresholds as [ABC Class], cumulative share over ALL products instead of ALLSELECTED.
+			        VAR _CurrentSales = [Sales Amount]
+			        VAR _AllProducts = ADDCOLUMNS ( ALL ( 'Product'[Product Name] ), "@Sales", [Sales Amount] )
+			        VAR _Share =
+			            IF (
+			                HASONEVALUE ( 'Product'[Product Name] ) && NOT ISBLANK ( _CurrentSales ),
+			                DIVIDE (
+			                    SUMX ( FILTER ( _AllProducts, [@Sales] >= _CurrentSales ), [@Sales] ),
+			                    SUMX ( _AllProducts, [@Sales] )
+			                )
+			            )
+			        RETURN
+			            SWITCH ( TRUE (), ISBLANK ( _Share ), BLANK (), _Share <= 0.80, "A", _Share <= 0.95, "B", "C" )
+			```
+		displayFolder: 05 Products
+		lineageTag: 10707769-459e-4fe3-a71c-a3140c925837
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
 	/// Top N products + one Others bar.
 	measure 'Sales (Top N + Others)' = ```
 			
@@ -1284,13 +1325,16 @@ table _Measures
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
-	/// e.g. Jan 2025 - Dec 2025.
+	/// e.g. Jan 2025 - Dec 2025, or Jan 2025 for a single month.
 	measure 'Selected Period Label' = ```
 			
 			        VAR _First = MIN ( 'Date'[Date] )
 			        VAR _Last = MIN ( MAX ( 'Date'[Date] ), [Last Sale Date] )
+			        VAR _FirstLabel = FORMAT ( _First, "mmm yyyy", "en-US" )
+			        VAR _LastLabel = FORMAT ( _Last, "mmm yyyy", "en-US" )
 			        RETURN
-			            FORMAT ( _First, "mmm yyyy", "en-US" ) & " – " & FORMAT ( _Last, "mmm yyyy", "en-US" )
+			            // a single month (e.g. in a report-page tooltip) shows once
+			            IF ( _FirstLabel = _LastLabel, _FirstLabel, _FirstLabel & " – " & _LastLabel )
 			```
 		displayFolder: 10 UI
 		lineageTag: dfd16375-8068-4e80-9f3e-00a9b957aa52

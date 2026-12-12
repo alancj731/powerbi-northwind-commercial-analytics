@@ -63,7 +63,7 @@ flowchart LR
     end
     subgraph Model["Semantic model"]
         STAR["Star schema<br/>2 facts at different grain"]
-        DAX["99 measures · calc group<br/>field parameters"]
+        DAX["101 measures · calc group<br/>field parameters"]
         SEC["RLS (static + dynamic hierarchical)<br/>OLS (tables + columns)"]
     end
     subgraph Service["Power BI service"]
@@ -175,7 +175,7 @@ Test matrix with expected numbers per role: [docs/security-model.md](docs/securi
 ├── README.md
 ├── data/                       ← synthetic CSVs read by Power Query via GitHub raw URLs
 ├── powerquery/                 ← 44 M queries, one file each, grouped by layer
-├── dax/                        ← calculated columns/tables, 99 measures, calc group, field params
+├── dax/                        ← calculated columns/tables, 101 measures, calc group, field params
 │   ├── security/roles.tmdl     ← RLS + OLS as a TMDL script
 │   └── udf/                    ← optional DAX user-defined function
 ├── theme/                      ← report theme JSON (validated colour-blind-safe palette)

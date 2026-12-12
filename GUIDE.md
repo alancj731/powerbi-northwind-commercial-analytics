@@ -370,7 +370,7 @@ Run each file and update the model:
 |---|---|
 | `05_measures_targets.dax` | Target 2024/2025/2026 = 300,470 / 694,940 / 471,480. Attainment 69.3 % / 88.8 % / 93.5 % |
 | `06_measures_customers.dax` | Active 67 / 86 / 81. New 67 / 21 / 1. Top-20 % share (all dates) 60.1 % |
-| `07_measures_products.dax` | #1 Côte de Blaye 141,396.73 (class A) |
+| `07_measures_products.dax` | #1 Côte de Blaye 141,396.73 (class A). *Rank (all)* counts 1, 2, 3 … and *ABC (all)* equals *ABC* |
 | `08_measures_markets.dax` | Europe / North America / Latin America sales 774,574.56 / 295,780.90 / 195,437.58 |
 | `09_measures_sales_team.dax` | Margaret Peacock 232,890.85 rank 1 … Steven Buchanan 68,792.28 rank 9 |
 | `10_measures_operations.dax` | Shipped 809, late 37, open 21, on-time 95.43 %, avg 8.49 days |
@@ -413,7 +413,7 @@ Run the whole file. Every section must match its comment. Section 5: the EUR "im
 📄 [`dax/udf/LatestIndicatorValue.dax`](dax/udf/LatestIndicatorValue.dax) refactors two 15-line measures into one function.
 
 ```powershell
-git add . ; git commit -m "Phase 4: 99 measures, calculation group, field parameters"
+git add . ; git commit -m "Phase 4: 101 measures, calculation group, field parameters"
 ```
 
 ---
@@ -459,6 +459,8 @@ Hide `Customer Detail`, `TT Month`, `TT Product`.
 ### 5.4 Sync slicers
 
 **View → Sync slicers**: sync *Date*, *Market* and *Category* on all analysis pages. Sync *Currency* on every page.
+*Home* and the two tooltip pages have no filter panel (6.1, 6.10). Keep the Currency slicer on them **synced but not visible**
+(untick the eye column in the Sync slicers pane), so the chosen currency still applies there.
 
 ✅ **Checkpoint:** pick EUR on one page, go to another, and the subtitle says *Amounts in EUR*. The filter button opens and closes the panel
 without resetting slicers.
@@ -477,6 +479,8 @@ page's ✅ before moving on. The tips below cover the parts people usually get s
 ### 6.1 Home
 Buttons: Insert → Buttons → Blank → Format → Action → *Page navigation* → destination. Add an icon and a hover fill.
 "About" overlay: build a grouped panel, then bookmarks *About – open/closed* (Data unticked), the same way as the filter panel.
+Home needs no filter panel: delete the panel group and the filter button, and keep the Currency slicer synced but not visible (5.4).
+If you delete them after creating the bookmarks, update the bookmarks too (select the bookmark → ⋯ → **Update**).
 
 ### 6.2 Executive Summary
 - **Field parameter × calculation group:** line chart → X `Date[Year Month]`, Y `Metric Selector`,
@@ -507,8 +511,9 @@ Buttons: Insert → Buttons → Blank → Format → Action → *Page navigation
 - ✅ With *Top N* = 10, the 10 bars + *Others* = total sales.
 
 ### 6.6 Markets
-- Azure Map: Location `Country[Country]` plus Latitude/Longitude, Size `[Sales Amount]`. Bubble colour **fx** → gradient on
-  `[Market Penetration Index]`, diverging (min red, centre **1** grey, max blue).
+- Azure Map: Location `Country[Country]` only, Size `[Sales Amount]`. Adding Latitude/Longitude as well makes the map show an
+  error. Bubble colour **fx** → gradient on `[Market Penetration Index]`, diverging (min red, centre **1** grey, max blue).
+- Data-year label: use a classic Card for `[Indicator Year Used]` with display units *None*. The new card visual shows 2025 as *2K*.
 - Table: `Country[Flag URL]` shows a flag because of its *Image URL* data category. Set Format → Image size 24 × 16.
 - Scatter play axis: `Date[Year]`.
 
@@ -525,13 +530,45 @@ Buttons: Insert → Buttons → Blank → Format → Action → *Page navigation
 Build it normally. It will only break for restricted roles in Phase 7, which is the intended result.
 
 ### 6.10 Tooltip pages
-*TT Month*: Page information → **Allow use as tooltip** ON. Canvas settings → Type **Tooltip**. Then on monthly charts:
-Format → Tooltips → Type **Report page** → Page *TT Month*.
+*TT Month* shows the hovered month, `[Sales Amount]` / `[Sales PY]` / `[Sales YoY %]` and the top 3 categories (bar chart with
+a visual-level **Top N** filter: Category, Top 3 by `[Sales Amount]`). *TT Product* shows the product's name, list price and
+stock status, its rank and ABC class, and a monthly sales sparkline.
+
+1. On both pages: Page information → **Allow use as tooltip** ON. Canvas settings → Type **Tooltip** (320 × 240).
+2. Delete the header and filter panel copied from `_Template`: nobody navigates to a tooltip page. Keep the Currency slicer
+   synced but not visible (5.4).
+3. **Leave the charts enough room.** When a chart's plot area is too small, Power BI draws the chart's icon instead of the data.
+   Give each chart at least ~120 px of height, use a 9 pt title, and in the new card visual turn off the outline and fill
+   around each value so a value like *+209.1%* isn't cut off.
+4. On *TT Product*, use `[Product Sales Rank (All Products)]` and `[ABC Class (All Products)]`. Inside a tooltip, only the
+   hovered product is in the filter context, so `[Product Sales Rank]` is blank (it needs `ISINSCOPE`) and `[ABC Class]`
+   always says *A*.
+5. Attach the pages: select a chart → Format → General → **Tooltips** → Type **Report page** → Page.
+   - *TT Month*: Executive Summary *Monthly Sales vs Target* and *Monthly Sales by market*; Sales Trends trend, MoM and
+     running-total charts; Sales Team *Monthly Sales vs Target*; Customer Detail monthly line.
+   - *TT Product*: the price vs volume scatter (Products & Basket) and the discount vs margin scatter (Profitability).
+   - Leave out the *vs prior year* chart: its legend is the calculation group, so hovering the PY line would pass
+     *Period = PY* into the tooltip. Leave out the Top N bar too: its axis is the disconnected `Product Ranking Axis` table,
+     so the hovered bar doesn't filter `Product`.
+
+✅ **Checkpoint:** hover a month from Jul 2025 onwards. The tooltip shows that month (not a range), sales, prior year, a
+coloured YoY and three category bars. Months before Jul 2025 have no prior year, so those two values are blank. Hover
+*Côte de Blaye* (all dates, USD): rank 1, class A, the same as the ABC table.
+
+💡 Editing the PBIR files by hand? *Report page* is saved as `visualTooltip.type = 'Canvas'`, with `section` set to the
+tooltip page's name. `'ReportPage'` passes schema validation, but Desktop ignores it and shows the default tooltip.
 
 ### 6.11 About & Security
-Add the security helper cards from `13_measures_ui_and_security.dax`, the data-source attribution
-(World Bank CC BY 4.0, ECB rates via Frankfurter, Northwind sample data, synthetic costs/targets, +28-year date shift),
-and the model screenshot.
+- A text box with the business context, the data-source attribution (World Bank CC BY 4.0, ECB rates via Frankfurter,
+  Northwind sample data, synthetic costs/targets), the +28-year date shift, a summary of the security model and a link to
+  the repo.
+- New card visuals with the security helpers from `13_measures_ui_and_security.dax`: `[Current User]`,
+  `[Current Employee]`, `[Visible Sales Rows]`, `[Visible Markets]`, `[Visible Employees]`. Turn on word wrap for the values,
+  because the two *Visible* lists are long.
+- The model diagram: **Insert → Image** → `assets/screenshots/models/model.png`, scaling *Fit*.
+
+✅ **Checkpoint:** as yourself, the cards show your sign-in, every market and every employee. Phase 7 uses this page to
+prove each role.
 
 ### 6.12 Polish pass (every page)
 - [ ] Alt text on every visual. Tab order set. Titles state measure + comparison.
@@ -704,7 +741,7 @@ current values, which is why `RangeStart`/`RangeEnd` must cover the full range.
 | Data acquisition | "Four public APIs, paginated with `List.Generate`, error-handled, and written so they refresh in the service without a gateway." |
 | Data quality | "A data-quality query asserts zero unmatched countries. Fuzzy matching was used to *find* mismatches, but the production join is deterministic." |
 | Modelling | "A star schema with two facts at different grains. Targets use a `TREATAS` virtual relationship and blank themselves below target grain instead of showing misleading numbers." |
-| DAX | "One calculation group gives 99 measures × 11 time calculations, like-for-like against the last sale date. I also used window functions, cohort retention, market basket lift and a price-volume-mix bridge." |
+| DAX | "One calculation group gives 101 measures × 11 time calculations, like-for-like against the last sale date. I also used window functions, cohort retention, market basket lift and a price-volume-mix bridge." |
 | Currency | "Every money measure converts at the daily rate of the transaction date, and dynamic format strings keep the values numeric." |
 | Security | "Dynamic hierarchical RLS with `PATHCONTAINS`, which fails closed. Static market roles secure the dimensions as well as the facts. OLS hides costs and personal data, and measures inherit it. App audiences hide the page restricted users can't use." |
 | Engineering | "Saved as PBIP with TMDL and PBIR in git, so every measure, query and role change is a reviewable diff, validated against an independent Python calculation." |

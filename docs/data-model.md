@@ -43,7 +43,7 @@ in the measure. See [the granularity section](#the-granularity-problem-targets).
 | **Time Intelligence** | Calculation group | 11 items | DAX | Current, MTD, QTD, YTD, FYTD, PY, PY YTD, YoY Change, YoY %, Rolling 3M, Rolling 12M. |
 | Product Ranking Axis, Basket Product, Cohort Offset, PVM Step, P&L Line, Ship Days Bucket, Top N | Disconnected | small | DAX | Helper axes for advanced patterns. |
 | Metric Selector, Dimension Selector | Field parameters | 5 each | DAX (UI) | Measure and dimension switching. |
-| **_Measures** | Measure table | — | Enter data | 99 measures in 12 display folders. |
+| **_Measures** | Measure table | — | Enter data | 101 measures in 12 display folders. |
 
 ## Relationships
 

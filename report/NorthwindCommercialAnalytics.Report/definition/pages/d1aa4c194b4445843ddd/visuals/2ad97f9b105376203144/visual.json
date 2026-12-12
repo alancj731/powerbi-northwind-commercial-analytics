@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Country.Flag URL",
-              "nativeQueryRef": "Flag URL"
+              "nativeQueryRef": "Flag URL",
+              "displayName": "Flag"
             },
             {
               "field": {

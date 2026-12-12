@@ -3,17 +3,17 @@
   "name": "ea01fd77348fa90a7569",
   "position": {
     "x": 16,
-    "y": 664,
+    "y": 656,
     "z": 10500,
-    "height": 40,
-    "width": 616,
+    "height": 48,
+    "width": 816,
     "tabOrder": 10500
   },
   "visual": {
-    "visualType": "cardVisual",
+    "visualType": "card",
     "query": {
       "queryState": {
-        "Data": {
+        "Values": {
           "projections": [
             {
               "field": {
@@ -28,58 +28,61 @@
               },
               "queryRef": "_Measures.Indicator Year Used",
               "nativeQueryRef": "Indicator Year Used",
-              "displayName": "Population & GDP: World Bank (CC BY 4.0), latest year ≤"
+              "displayName": "World Bank year used for population & GDP (CC BY 4.0)"
             }
           ]
         }
       }
     },
     "objects": {
-      "value": [
+      "labels": [
         {
           "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            },
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "12D"
                 }
               }
             }
-          },
-          "selector": {
-            "id": "default"
           }
         }
       ],
-      "label": [
+      "categoryLabels": [
         {
           "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
             "fontSize": {
               "expr": {
                 "Literal": {
                   "Value": "9D"
                 }
               }
-            }
-          },
-          "selector": {
-            "id": "default"
-          }
-        }
-      ],
-      "divider": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#666666'"
+                    }
+                  }
                 }
               }
             }
-          },
-          "selector": {
-            "id": "default"
           }
         }
       ]

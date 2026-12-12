@@ -31,42 +31,6 @@
             }
           ]
         },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Country"
-                    }
-                  },
-                  "Property": "Latitude"
-                }
-              },
-              "queryRef": "Country.Latitude",
-              "nativeQueryRef": "Latitude"
-            }
-          ]
-        },
-        "X": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Country"
-                    }
-                  },
-                  "Property": "Longitude"
-                }
-              },
-              "queryRef": "Country.Longitude",
-              "nativeQueryRef": "Longitude"
-            }
-          ]
-        },
         "Size": {
           "projections": [
             {

@@ -5,8 +5,8 @@
     "x": 16,
     "y": 400,
     "z": 10300,
-    "height": 248,
-    "width": 744,
+    "height": 240,
+    "width": 816,
     "tabOrder": 10300
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Country.Flag URL",
-              "nativeQueryRef": "Flag URL"
+              "nativeQueryRef": "Flag URL",
+              "displayName": "Flag"
             },
             {
               "field": {
@@ -55,7 +56,8 @@
                 }
               },
               "queryRef": "Country.Income Level",
-              "nativeQueryRef": "Income Level"
+              "nativeQueryRef": "Income Level",
+              "displayName": "Income level"
             },
             {
               "field": {
@@ -83,7 +85,8 @@
                 }
               },
               "queryRef": "_Measures.GDP per Capita (USD)",
-              "nativeQueryRef": "GDP per Capita (USD)"
+              "nativeQueryRef": "GDP per Capita (USD)",
+              "displayName": "GDP per capita"
             },
             {
               "field": {
@@ -97,7 +100,8 @@
                 }
               },
               "queryRef": "_Measures.Sales Amount",
-              "nativeQueryRef": "Sales Amount"
+              "nativeQueryRef": "Sales Amount",
+              "displayName": "Sales"
             },
             {
               "field": {
@@ -111,7 +115,8 @@
                 }
               },
               "queryRef": "_Measures.Sales per 1M Population",
-              "nativeQueryRef": "Sales per 1M Population"
+              "nativeQueryRef": "Sales per 1M Population",
+              "displayName": "Sales per 1M pop."
             },
             {
               "field": {
@@ -125,7 +130,8 @@
                 }
               },
               "queryRef": "_Measures.Market Penetration Index",
-              "nativeQueryRef": "Market Penetration Index"
+              "nativeQueryRef": "Market Penetration Index",
+              "displayName": "Penetration index"
             }
           ]
         }
@@ -169,7 +175,31 @@
           }
         }
       ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ],
       "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        },
         {
           "properties": {
             "backColor": {
@@ -239,6 +269,19 @@
               }
             ],
             "metadata": "_Measures.Market Penetration Index"
+          }
+        }
+      ],
+      "total": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
           }
         }
       ]

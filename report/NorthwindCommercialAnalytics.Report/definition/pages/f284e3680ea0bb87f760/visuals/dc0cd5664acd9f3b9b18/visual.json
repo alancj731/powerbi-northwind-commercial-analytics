@@ -60,12 +60,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Orders"
+                  "Property": "Sales Amount"
                 }
               },
-              "queryRef": "_Measures.Orders",
-              "nativeQueryRef": "Orders",
-              "displayName": "Orders"
+              "queryRef": "_Measures.Sales Amount",
+              "nativeQueryRef": "Sales",
+              "displayName": "Sales"
             }
           ],
           "fieldParameters": [

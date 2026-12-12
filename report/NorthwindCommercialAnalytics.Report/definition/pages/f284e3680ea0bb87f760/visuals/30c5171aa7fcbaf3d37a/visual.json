@@ -106,7 +106,7 @@
                           [
                             {
                               "Literal": {
-                                "Value": "'''_Measures''[Orders]'"
+                                "Value": "'''_Measures''[Sales Amount]'"
                               }
                             }
                           ]
@@ -134,7 +134,7 @@
                                 "0": [
                                   {
                                     "Literal": {
-                                      "Value": "'''_Measures''[Orders]'"
+                                      "Value": "'''_Measures''[Sales Amount]'"
                                     }
                                   }
                                 ]
@@ -158,7 +158,7 @@
                         },
                         "valueMap": [
                           {
-                            "0": "Orders"
+                            "0": "Sales"
                           }
                         ]
                       }

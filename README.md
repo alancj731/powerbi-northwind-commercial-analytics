@@ -80,7 +80,7 @@ security. It's published to the Power BI service as a secured report, dashboard 
 | 5 | **Products & Basket** | **Top N + Others** (what-if parameter), dynamic ABC classification, **market-basket analysis** (confidence and lift) |
 | 6 | **Markets** | Azure Map coloured by a *market penetration index* (sales share ÷ GDP share, World Bank data), GDP vs sales scatter with play axis, flags, decomposition tree |
 | 7 | **Sales Team** | Ragged **parent-child hierarchy** (`PATH`), **SVG bullet charts and avatars** inside a table, `RANK` vs `RANKX` |
-| 8 | **Operations** | Days-to-ship histogram (dynamic segmentation), **key influencers** on late shipments, inactive-relationship measure (`USERELATIONSHIP`) |
+| 8 | **Operations** | Days-to-ship histogram (dynamic segmentation), **key influencers** on the late-order rate (measure-based, because the calculation group blocks categorical targets), inactive-relationship measure (`USERELATIONSHIP`) |
 | 9 | **Profitability** 🔒 | P&L statement and waterfall built from a disconnected table, discount-leakage scatter. Hidden by **OLS** for non-executives |
 | 10–13 | Customer Detail · TT Month · TT Product · About & Security | Drillthrough, report-page tooltips, live "who am I / what can I see" security panel |
 

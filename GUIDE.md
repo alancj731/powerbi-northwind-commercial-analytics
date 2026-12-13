@@ -357,6 +357,8 @@ measures, so every derived measure (margin, AOV, YoY) converts automatically.
 read **Time Intelligence → Period → Calculation items (11)**.
 
 ⚠️ Creating the calculation group switches on *Discourage implicit measures*. From now on, drag measures, not columns.
+This also stops the key influencers visual from analyzing a categorical column such as `Sales[Ship Status]`. §6.8
+shows the measure-based setup.
 
 💡 **Precedence** sets the order when one visual uses several calculation groups (higher = applied first). With one group
 it has no effect; 10 leaves room above and below for groups added later.
@@ -524,8 +526,36 @@ If you delete them after creating the bookmarks, update the bookmarks too (selec
 - Table with SVG: Format → Image size 160 × 24 (bullet), avatars 32 × 32.
 
 ### 6.8 Operations
-- Key influencers: Analyze `Sales[Ship Status]`. Explain by the 5 fields. **Expand by `Sales[Order ID]`** so it analyses orders, not lines.
-  Choose the value *Shipped Late*.
+- **Key influencers.** First add two measures to `_Measures`:
+
+  ```dax
+  Late Order Rate =                       // 1 = late, 0 = on time, blank = not shipped yet
+      DIVIDE ( COALESCE ( [Late Orders], 0 ), [Shipped Orders] )
+
+  Required Lead Days =                    // delivery window the customer gave: 14, 28 or 42 days
+      AVERAGEX (
+          VALUES ( Sales[Order ID] ),
+          CALCULATE ( INT ( MAX ( Sales[Required Date] ) - MAX ( Sales[Order Date] ) ) )
+      )
+  ```
+
+  Format *Late Order Rate* as `0.0%` and *Required Lead Days* as a whole number.
+
+  Then build the visual: Analyze `[Late Order Rate]`. Explain by `[Required Lead Days]`, `Employee[Employee Name]`,
+  `Country[Country]`. **Expand by `Sales[Order ID]`** so it analyses orders, not lines.
+
+  ✅ *When Required Lead Days goes down 5.54, the average of Late Order Rate increases by 0.03.* By window, the late
+  rate is 17.6 % for 14 days, 3.7 % for 28 days and 0 % for 42 days.
+
+  ⚠️ Don't analyze `Sales[Ship Status]`. Because of the calculation group (*Discourage implicit measures*), the visual
+  can't analyze a categorical column and shows *"This data model only supports measures and summarized fields in
+  'Analyze'"*.
+
+  ⚠️ `COALESCE` matters. Without it, an on-time order returns blank, not 0. The visual drops blanks, so only late
+  orders are left, all equal to 1, and it reports *No influencers found*.
+
+  ⚠️ In this model only **measures** in *Explain by* produced influencers. A text column with the same information
+  (a `Required Window` calculated column) found nothing. Give the visual a factor as a measure, evaluated per order.
 
 ### 6.9 Profitability
 Build it normally. It will only break for restricted roles in Phase 7, which is the intended result.

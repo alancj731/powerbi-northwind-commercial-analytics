@@ -1525,6 +1525,18 @@ table _Measures
 		displayFolder: 08 Operations
 		lineageTag: d130d542-916a-4d7f-afdb-a606b42bf537
 
+	measure 'Required Lead Days' = ```
+			
+			    AVERAGEX (
+			        VALUES ( Sales[Order ID] ),
+			        CALCULATE ( INT ( MAX ( Sales[Required Date] ) - MAX ( Sales[Order Date] ) ) )
+			    )
+			```
+		displayFolder: 01 Sales
+		lineageTag: 41121181-6b94-4c15-a4db-0a36aee4da02
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
 	partition _Measures = m
 		mode: import
 		source =

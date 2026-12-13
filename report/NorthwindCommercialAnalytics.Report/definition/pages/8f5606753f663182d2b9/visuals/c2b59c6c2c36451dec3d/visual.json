@@ -298,38 +298,6 @@
     },
     "drillFilterOtherVisuals": true
   },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "af6476a18af49684b55f",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Customer"
-              }
-            },
-            "Property": "City"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "15226a8b2b0ea1b4e3d2",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Customer"
-              }
-            },
-            "Property": "Customer Name"
-          }
-        },
-        "type": "Categorical"
-      }
-    ]
-  },
   "annotations": [
     {
       "name": "generator",

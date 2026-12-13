@@ -255,18 +255,6 @@ table Sales
 
 		annotation SummarizationSetBy = Automatic
 
-	column 'Required Window' = ```
-			
-			    INT ( Sales[Required Date] - Sales[Order Date])
-			```
-		formatString: 0
-		lineageTag: e06d2b87-9875-499d-ab07-318b22af537d
-		summarizeBy: sum
-
-		changedProperty = IsHidden
-
-		annotation SummarizationSetBy = Automatic
-
 	partition Sales = m
 		mode: import
 		queryGroup: '05 Facts'

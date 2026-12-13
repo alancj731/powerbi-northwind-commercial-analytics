@@ -47,6 +47,10 @@ security. It's published to the Power BI service as a secured report, dashboard 
 
 ![About & Security](assets/screenshots/report/13-about-security.png)
 
+**Executive dashboard (Power BI service)**: pinned tiles; they respect row-level security
+
+![Northwind Executive Dashboard](assets/screenshots/dashboard/dashboard.png)
+
 </details>
 
 
@@ -218,7 +222,7 @@ Test matrix with expected numbers per role: [docs/security-model.md](docs/securi
 ├── scripts/                    ← data generator, expected-value checker, API test (PowerShell),
 │                                  Tabular Editor script for measure properties
 ├── report/                     ← the Power BI project (.pbip, TMDL + PBIR) is saved here
-└── assets/screenshots/         ← report/ (page PNGs), models/ (diagrams), security/ (RLS tests)
+└── assets/screenshots/         ← report/ (page PNGs), dashboard/ (service dashboard), models/ (diagrams), security/ (RLS tests)
 ```
 
 ## Tech stack
@@ -228,4 +232,4 @@ RLS/OLS, dashboard, app) · Tabular Editor 2 · DAX Studio · Git
 
 ---
 
-*Built by **&lt;your name&gt;**. &lt;LinkedIn / portfolio link&gt;*
+*Built by **Jian Chen** · [LinkedIn](https://www.linkedin.com/in/alanchenjian/) · [GitHub repository](https://github.com/alancj731/powerbi-northwind-commercial-analytics)*

@@ -50,6 +50,7 @@
 
 | Symptom | Fix |
 |---|---|
-| Credentials page: "Failed to update data source credentials" for Web sources | Choose **Anonymous**, privacy **Public**, and tick **Skip test connection**. The base URL alone (e.g. `https://api.worldbank.org/v2/`) can return an error, even though the full requests work. |
+| Credentials page: "Failed to update data source credentials" for Web sources | Choose **Anonymous**, privacy **Public**, and tick **Skip test connection**. The base URL alone (e.g. `https://api.worldbank.org/v2/`) can return an error, even though the full requests work. The GitHub source always fails the test with `(404): Not Found` on `…/data/`, because raw.githubusercontent.com doesn't serve folders. |
+| Refresh stays *In progress* far longer than the 1–3 minutes it takes in Desktop | Check that **Enable load** is off for `src_Northwind`, `cfg_ModelDates`, every `stg_*` and both `dq_*` queries (Phases 2.5 and 2.7). The service evaluates every loaded table separately, so each extra table repeats its OData and World Bank calls. Turn load off in Desktop, then publish again. |
 | "You can't schedule refresh because the dataset includes a dynamic data source" | A URL was built by string concatenation. Always pass a static base URL plus `RelativePath`/`Query` to `Web.Contents`. |
 | Dashboard Q&A box errors | Q&A isn't supported on models with OLS. Turn off Q&A in the semantic model settings and hide the Q&A box on the dashboard. |

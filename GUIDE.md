@@ -649,7 +649,9 @@ git add . ; git commit -m "Phase 8: performance and best-practice fixes"
 ### 9.2 Credentials and refresh
 Workspace → semantic model → **Settings**:
 1. **Data source credentials** → for each of the 4 web sources → *Edit credentials* → **Anonymous**, privacy **Public**,
-   ☑ **Skip test connection**. (The base URL alone can return an error even though the real requests work.)
+   ☑ **Skip test connection**. (The base URL alone can return an error even though the real requests work.
+   Example: the GitHub source fails with *"Web.Contents failed to get contents from '…/data/' (404): Not Found"*,
+   because raw.githubusercontent.com doesn't serve folders. The CSV files in that folder load fine.)
 2. **Refresh now**, then check that the refresh history shows *Completed*.
 3. **Scheduled refresh**: daily, your time zone, failure notifications on.
 4. **Q&A**: off (not supported with OLS).

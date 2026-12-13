@@ -36,13 +36,14 @@ table 'Country Indicator'
 
 	column Value
 		dataType: double
+		formatString: 0
 		lineageTag: 054e9760-7a45-4eae-b63f-377f6db6f490
 		summarizeBy: sum
 		sourceColumn: Value
 
 		annotation SummarizationSetBy = Automatic
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
+		annotation PBI_FormatHint = {"isDecimal":true}
 
 	partition 'Country Indicator' = m
 		mode: import

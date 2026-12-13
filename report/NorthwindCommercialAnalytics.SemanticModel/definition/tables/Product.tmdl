@@ -43,7 +43,7 @@ table Product
 
 	column 'List Price'
 		dataType: decimal
-		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
 		lineageTag: f97a811c-bb93-430e-87d0-e69b4262534e
 		summarizeBy: none
 		sourceColumn: List Price

@@ -144,7 +144,7 @@ table Sales
 	column Discount
 		dataType: double
 		isHidden
-		formatString: 0.00%;-0.00%;0.00%
+		formatString: 0.00
 		lineageTag: 27825279-b38d-4523-a8a7-4a7ea1ce6b06
 		summarizeBy: sum
 		sourceColumn: Discount

@@ -45,22 +45,6 @@ annotation PBI_QueryOrder = ["pNorthwindUrl","pRepoRawBaseUrl","pYearOffset","pF
 
 annotation __TEdtr = 1
 
-ref table cfg_ModelDates
-ref table src_Northwind
-ref table stg_Categories
-ref table stg_FxRates
-ref table stg_ProductCosts
-ref table stg_SalesTargets
-ref table stg_WorldBankCountries
-ref table stg_Customers
-ref table stg_OrderDetails
-ref table stg_Products
-ref table stg_Shippers
-ref table stg_WorldBankIndicators
-ref table stg_Employees
-ref table stg_Orders
-ref table stg_SalesLines
-ref table stg_Suppliers
 ref table Country
 ref table Customer
 ref table Employee
@@ -75,8 +59,6 @@ ref table 'FX Rate'
 ref table 'Product Cost'
 ref table Sales
 ref table Targets
-ref table dq_CountryFuzzySuggestions
-ref table dq_UnmatchedCountries
 ref table _Measures
 ref table 'Product Ranking Axis'
 ref table 'Basket Product'

@@ -274,3 +274,484 @@ expression fnShiftDate =
 
 	annotation PBI_ResultType = Function
 
+expression cfg_ModelDates =
+		// Query name : cfg_ModelDates         Group: 00 Parameters          Load: OFF
+		// A record (not a table) holding the model calendar boundaries.
+		// Built ONLY from parameters - never from data - so no query has to read Northwind to know the
+		// date range. That keeps the Frankfurter call free of cross-source dependencies (no Formula.Firewall).
+		let
+		    NorthwindFirstYear = 1996,
+		    NorthwindLastYear = 1998,
+		    Result = [
+		        CalendarStart = #date(NorthwindFirstYear + pYearOffset, 1, 1),
+		        CalendarEnd = #date(NorthwindLastYear + pYearOffset, 12, 31)
+		    ]
+		in
+		    Result
+	lineageTag: b4ef44b4-764d-4a03-b244-480473e80be7
+	queryGroup: '00 Parameters'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Record
+
+expression src_Northwind =
+		// Query name : src_Northwind          Group: 02 Sources             Load: OFF
+		// The OData navigation table. Every Northwind staging query references this ONE query,
+		// so the service shows a single data source and credentials are set once.
+		// Implementation = "2.0" is the newer, faster OData connector implementation.
+		let
+		    Source = OData.Feed(pNorthwindUrl, null, [Implementation = "2.0"])
+		in
+		    Source
+	lineageTag: 72fe6788-5c4f-4750-b3fa-d71b94bce705
+	queryGroup: '02 Sources'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_Categories =
+		// Query name : stg_Categories         Group: 03 Staging             Load: OFF
+		// The Picture column (an OLE-wrapped bitmap) is dropped: it is large and adds nothing to the model.
+		let
+		    Source = src_Northwind{[Name = "Categories", Signature = "table"]}[Data],
+		    SelectedColumns = Table.SelectColumns(Source, {"CategoryID", "CategoryName", "Description"}),
+		    Renamed = Table.RenameColumns(
+		        SelectedColumns,
+		        {{"CategoryID", "Category ID"}, {"CategoryName", "Category"}, {"Description", "Category Description"}}
+		    ),
+		    Typed = Table.TransformColumnTypes(
+		        Renamed,
+		        {{"Category ID", Int64.Type}, {"Category", type text}, {"Category Description", type text}}
+		    )
+		in
+		    Typed
+	lineageTag: 2e29fb6c-4b9f-4d66-8c39-fc57c5405343
+	queryGroup: '03 Staging'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_FxRates =
+		// Query name : stg_FxRates            Group: 03 Staging             Load: OFF
+		// Raw business-day FX rates for the whole model calendar (capped at today).
+		let
+		    StartDate = cfg_ModelDates[CalendarStart],
+		    Today = Date.From(DateTimeZone.RemoveZone(DateTimeZone.UtcNow())),
+		    EndDate = List.Min({cfg_ModelDates[CalendarEnd], Today}),
+		    Rates = fnGetFxRates(StartDate, EndDate, pReportingCurrencies)
+		in
+		    Rates
+	lineageTag: 208eec02-0824-44a9-8d65-bd0769f4ed73
+	queryGroup: '03 Staging'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_ProductCosts =
+		// Query name : stg_ProductCosts       Group: 03 Staging             Load: OFF
+		// Synthetic standard costs (see scripts/generate_synthetic_data.py).
+		// The "en-US" culture argument matters: on a VM with e.g. a French or German locale,
+		// "9.66" would otherwise be read as 966 or fail.
+		let
+		    Source = fnGetRepoCsv("product_costs.csv"),
+		    Typed = Table.TransformColumnTypes(
+		        Source,
+		        {
+		            {"ProductID", Int64.Type}, {"ProductName", type text},
+		            {"StandardUnitCostUSD", Currency.Type}, {"CostRatioOfListPrice", type number}
+		        },
+		        "en-US"
+		    ),
+		    Renamed = Table.RenameColumns(
+		        Typed,
+		        {
+		            {"ProductID", "Product ID"}, {"StandardUnitCostUSD", "Standard Unit Cost"},
+		            {"CostRatioOfListPrice", "Cost Ratio of List Price"}
+		        }
+		    ),
+		    Removed = Table.RemoveColumns(Renamed, {"ProductName"})
+		in
+		    Removed
+	lineageTag: 03bf73d6-c5d1-43e0-af8b-d3f6f192e9c5
+	queryGroup: '03 Staging'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_SalesTargets =
+		// Query name : stg_SalesTargets       Group: 03 Staging             Load: OFF
+		// Synthetic monthly targets in the ORIGINAL Northwind calendar, shifted with the same
+		// parameter as the orders - change pYearOffset once and everything stays aligned.
+		let
+		    Source = fnGetRepoCsv("sales_targets.csv"),
+		    Typed = Table.TransformColumnTypes(
+		        Source,
+		        {{"MonthStart", type date}, {"EmployeeID", Int64.Type}, {"CategoryID", Int64.Type}, {"TargetAmountUSD", Currency.Type}},
+		        "en-US"
+		    ),
+		    Shifted = Table.TransformColumns(Typed, {{"MonthStart", each fnShiftDate(_, pYearOffset), type date}}),
+		    Renamed = Table.RenameColumns(
+		        Shifted,
+		        {{"MonthStart", "Month Start"}, {"EmployeeID", "Employee ID"}, {"CategoryID", "Category ID"}, {"TargetAmountUSD", "Target Amount"}}
+		    )
+		in
+		    Renamed
+	lineageTag: c63a3818-af1d-40f7-9054-9e9676da54b9
+	queryGroup: '03 Staging'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_WorldBankCountries =
+		// Query name : stg_WorldBankCountries Group: 03 Staging             Load: OFF
+		// Country metadata: ISO codes, region, income level, capital coordinates.
+		// Gotchas handled here:
+		//   * the region text has a trailing space ("Latin America & Caribbean ") -> Text.Trim
+		//   * coordinates arrive as TEXT -> Number.FromText with an explicit culture
+		//   * 79 rows are aggregates ("World", "Euro area", ...) -> filtered out
+		let
+		    Response = Web.Contents(
+		        "https://api.worldbank.org/v2/",
+		        [RelativePath = "country", Query = [format = "json", per_page = "400"], Timeout = #duration(0, 0, 5, 0)]
+		    ),
+		    Json = Json.Document(Response),
+		    Countries = Json{1},
+		    AsTable = Table.FromRecords(
+		        List.Transform(
+		            Countries,
+		            each [
+		                #"Country ISO3" = [id],
+		                #"Country ISO2" = [iso2Code],
+		                #"Country Name (World Bank)" = [name],
+		                #"World Bank Region" = Text.Trim([region][value]),
+		                #"Income Level" = Text.Trim([incomeLevel][value]),
+		                #"Capital City" = [capitalCity],
+		                Latitude = try Number.FromText([latitude], "en-US") otherwise null,
+		                Longitude = try Number.FromText([longitude], "en-US") otherwise null
+		            ]
+		        ),
+		        type table [
+		            #"Country ISO3" = text,
+		            #"Country ISO2" = text,
+		            #"Country Name (World Bank)" = text,
+		            #"World Bank Region" = text,
+		            #"Income Level" = text,
+		            #"Capital City" = text,
+		            Latitude = nullable number,
+		            Longitude = nullable number
+		        ]
+		    ),
+		    RealCountries = Table.SelectRows(AsTable, each [World Bank Region] <> "Aggregates")
+		in
+		    RealCountries
+	lineageTag: 3ff62070-8206-464f-b687-111087d765c3
+	queryGroup: '03 Staging'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_Customers =
+		// Query name : stg_Customers          Group: 03 Staging             Load: OFF
+		let
+		    Source = src_Northwind{[Name = "Customers", Signature = "table"]}[Data],
+		    SelectedColumns = Table.SelectColumns(
+		        Source,
+		        {"CustomerID", "CompanyName", "ContactName", "ContactTitle", "City", "Region", "Country", "Phone"}
+		    ),
+		    Renamed = Table.RenameColumns(
+		        SelectedColumns,
+		        {
+		            {"CustomerID", "Customer ID"}, {"CompanyName", "Customer Name"}, {"ContactName", "Contact Name"},
+		            {"ContactTitle", "Contact Title"}, {"Region", "State/Region"}
+		        }
+		    ),
+		    Trimmed = Table.TransformColumns(Renamed, {{"Customer Name", Text.Trim, type text}, {"City", Text.Trim, type text}}),
+		    Typed = Table.TransformColumnTypes(
+		        Trimmed,
+		        {
+		            {"Customer ID", type text}, {"Contact Name", type text}, {"Contact Title", type text},
+		            {"State/Region", type text}, {"Country", type text}, {"Phone", type text}
+		        }
+		    )
+		in
+		    Typed
+	lineageTag: 92486374-e00f-4c2a-943c-84e542e06e90
+	queryGroup: '03 Staging'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_OrderDetails =
+		// Query name : stg_OrderDetails       Group: 03 Staging             Load: OFF
+		let
+		    Source = src_Northwind{[Name = "Order_Details", Signature = "table"]}[Data],
+		    SelectedColumns = Table.SelectColumns(Source, {"OrderID", "ProductID", "UnitPrice", "Quantity", "Discount"}),
+		    Renamed = Table.RenameColumns(
+		        SelectedColumns,
+		        {{"OrderID", "Order ID"}, {"ProductID", "Product ID"}, {"UnitPrice", "Unit Price"}}
+		    ),
+		    // Discount is stored as a single-precision float in Northwind (0.15 -> 0.150000006).
+		    // Rounding to 2 decimals removes the float noise before it reaches the model.
+		    CleanDiscount = Table.TransformColumns(Renamed, {{"Discount", each Number.Round(_, 2), Percentage.Type}}),
+		    Typed = Table.TransformColumnTypes(
+		        CleanDiscount,
+		        {{"Order ID", Int64.Type}, {"Product ID", Int64.Type}, {"Unit Price", Currency.Type}, {"Quantity", Int64.Type}}
+		    )
+		in
+		    Typed
+	lineageTag: f5c7c214-5135-4e0c-80a8-163559e51f9a
+	queryGroup: '03 Staging'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_Products =
+		// Query name : stg_Products           Group: 03 Staging             Load: OFF
+		let
+		    Source = src_Northwind{[Name = "Products", Signature = "table"]}[Data],
+		    SelectedColumns = Table.SelectColumns(
+		        Source,
+		        {"ProductID", "ProductName", "SupplierID", "CategoryID", "QuantityPerUnit", "UnitPrice", "UnitsInStock", "UnitsOnOrder", "ReorderLevel", "Discontinued"}
+		    ),
+		    Renamed = Table.RenameColumns(
+		        SelectedColumns,
+		        {
+		            {"ProductID", "Product ID"}, {"ProductName", "Product Name"}, {"SupplierID", "Supplier ID"},
+		            {"CategoryID", "Category ID"}, {"QuantityPerUnit", "Quantity Per Unit"}, {"UnitPrice", "List Price"},
+		            {"UnitsInStock", "Units In Stock"}, {"UnitsOnOrder", "Units On Order"}, {"ReorderLevel", "Reorder Level"}
+		        }
+		    ),
+		    Typed = Table.TransformColumnTypes(
+		        Renamed,
+		        {
+		            {"Product ID", Int64.Type}, {"Product Name", type text}, {"Supplier ID", Int64.Type}, {"Category ID", Int64.Type},
+		            {"Quantity Per Unit", type text}, {"List Price", Currency.Type}, {"Units In Stock", Int64.Type},
+		            {"Units On Order", Int64.Type}, {"Reorder Level", Int64.Type}, {"Discontinued", type logical}
+		        }
+		    )
+		in
+		    Typed
+	lineageTag: 2c5b402e-f933-4f18-98d1-b1777de1b77f
+	queryGroup: '03 Staging'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
+
+expression stg_Shippers =
+		// Query name : stg_Shippers           Group: 03 Staging             Load: OFF
+		let
+		    Source = src_Northwind{[Name = "Shippers", Signature = "table"]}[Data],
+		    SelectedColumns = Table.SelectColumns(Source, {"ShipperID", "CompanyName"}),
+		    Renamed = Table.RenameColumns(SelectedColumns, {{"ShipperID", "Shipper ID"}, {"CompanyName", "Shipper"}}),
+		    Typed = Table.TransformColumnTypes(Renamed, {{"Shipper ID", Int64.Type}, {"Shipper", type text}})
+		in
+		    Typed
+	lineageTag: bb274aff-b9c0-4f11-b986-56a17aa21ee8
+	queryGroup: '03 Staging'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_WorldBankIndicators =
+		// Query name : stg_WorldBankIndicators Group: 03 Staging            Load: OFF
+		// The API calls live in their own query on purpose. "Country Indicator" then only REFERENCES
+		// this query and the Country query - a query that both calls a web source AND references
+		// another query is what triggers the Formula.Firewall error.
+		let
+		    Indicators = {"SP.POP.TOTL", "NY.GDP.MKTP.CD"},   // population, GDP (current US$)
+		    PerIndicator = List.Transform(Indicators, each fnGetWorldBankIndicator(_)),
+		    Combined = Table.Combine(PerIndicator)
+		in
+		    Combined
+	lineageTag: 9e9c3a48-c9d1-4391-beee-fe4cb50194cd
+	queryGroup: '03 Staging'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_Employees =
+		// Query name : stg_Employees          Group: 03 Staging             Load: OFF
+		let
+		    Source = src_Northwind{[Name = "Employees", Signature = "table"]}[Data],
+		    SelectedColumns = Table.SelectColumns(
+		        Source,
+		        {"EmployeeID", "FirstName", "LastName", "Title", "BirthDate", "HireDate", "Address", "City", "Country", "HomePhone", "ReportsTo"}
+		    ),
+		    ShiftedDates = Table.TransformColumns(
+		        SelectedColumns,
+		        {
+		            {"BirthDate", each fnShiftDate(_, pYearOffset), type date},
+		            {"HireDate", each fnShiftDate(_, pYearOffset), type date}
+		        }
+		    ),
+		    Renamed = Table.RenameColumns(
+		        ShiftedDates,
+		        {
+		            {"EmployeeID", "Employee ID"}, {"FirstName", "First Name"}, {"LastName", "Last Name"},
+		            {"BirthDate", "Birth Date"}, {"HireDate", "Hire Date"}, {"HomePhone", "Home Phone"},
+		            {"ReportsTo", "Reports To ID"}
+		        }
+		    ),
+		    // Northwind stores multi-line addresses with CR/LF characters
+		    CleanAddress = Table.TransformColumns(Renamed, {{"Address", each Text.Clean(Text.Replace(_, "#(cr)#(lf)", ", ")), type text}}),
+		    Typed = Table.TransformColumnTypes(
+		        CleanAddress,
+		        {
+		            {"Employee ID", Int64.Type}, {"First Name", type text}, {"Last Name", type text}, {"Title", type text},
+		            {"City", type text}, {"Country", type text}, {"Home Phone", type text}, {"Reports To ID", Int64.Type}
+		        }
+		    )
+		in
+		    Typed
+	lineageTag: 51be8d78-28af-443a-b7fe-4e2fbdf61d3a
+	queryGroup: '03 Staging'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_Orders =
+		// Query name : stg_Orders             Group: 03 Staging             Load: OFF
+		// Order headers. Column selection happens first so it folds into the OData request ($select).
+		// Right-click the "SelectedColumns" step: folding indicators / Query diagnostics show the $select URL.
+		let
+		    Source = src_Northwind{[Name = "Orders", Signature = "table"]}[Data],
+		    SelectedColumns = Table.SelectColumns(
+		        Source,
+		        {"OrderID", "CustomerID", "EmployeeID", "OrderDate", "RequiredDate", "ShippedDate", "ShipVia", "Freight", "ShipCity", "ShipCountry"}
+		    ),
+		    ShiftedDates = Table.TransformColumns(
+		        SelectedColumns,
+		        {
+		            {"OrderDate", each fnShiftDate(_, pYearOffset), type date},
+		            {"RequiredDate", each fnShiftDate(_, pYearOffset), type date},
+		            {"ShippedDate", each fnShiftDate(_, pYearOffset), type nullable date}
+		        }
+		    ),
+		    Renamed = Table.RenameColumns(
+		        ShiftedDates,
+		        {
+		            {"OrderID", "Order ID"}, {"CustomerID", "Customer ID"}, {"EmployeeID", "Employee ID"},
+		            {"OrderDate", "Order Date"}, {"RequiredDate", "Required Date"}, {"ShippedDate", "Ship Date"},
+		            {"ShipVia", "Shipper ID"}, {"ShipCity", "Ship City"}, {"ShipCountry", "Ship Country"}
+		        }
+		    ),
+		    Typed = Table.TransformColumnTypes(
+		        Renamed,
+		        {
+		            {"Order ID", Int64.Type}, {"Customer ID", type text}, {"Employee ID", Int64.Type},
+		            {"Shipper ID", Int64.Type}, {"Freight", Currency.Type},
+		            {"Ship City", type text}, {"Ship Country", type text}
+		        }
+		    )
+		in
+		    Typed
+	lineageTag: 5a98588c-2dc9-43b8-9678-7003e5ef702c
+	queryGroup: '03 Staging'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_SalesLines =
+		// Query name : stg_SalesLines         Group: 03 Staging             Load: OFF
+		// Order lines joined to their order header, with line amounts. Shared by the Sales fact
+		// and by the Customer dimension (RFM stats) so the logic lives in exactly one place.
+		let
+		    Joined = Table.NestedJoin(stg_OrderDetails, {"Order ID"}, stg_Orders, {"Order ID"}, "Order", JoinKind.Inner),
+		    Expanded = Table.ExpandTableColumn(
+		        Joined,
+		        "Order",
+		        {"Customer ID", "Employee ID", "Shipper ID", "Order Date", "Required Date", "Ship Date", "Freight"}
+		    ),
+		    GrossAmount = Table.AddColumn(Expanded, "Gross Amount", each [Unit Price] * [Quantity], Currency.Type),
+		    NetAmount = Table.AddColumn(GrossAmount, "Net Amount", each [Gross Amount] * (1 - [Discount]), Currency.Type),
+		    DiscountAmount = Table.AddColumn(NetAmount, "Discount Amount", each [Gross Amount] - [Net Amount], Currency.Type)
+		in
+		    DiscountAmount
+	lineageTag: 4dc8ac78-916a-412e-955d-45ea62ac7557
+	queryGroup: '03 Staging'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression stg_Suppliers =
+		// Query name : stg_Suppliers          Group: 03 Staging             Load: OFF
+		let
+		    Source = src_Northwind{[Name = "Suppliers", Signature = "table"]}[Data],
+		    SelectedColumns = Table.SelectColumns(Source, {"SupplierID", "CompanyName", "Country"}),
+		    Renamed = Table.RenameColumns(
+		        SelectedColumns,
+		        {{"SupplierID", "Supplier ID"}, {"CompanyName", "Supplier"}, {"Country", "Supplier Country"}}
+		    ),
+		    Typed = Table.TransformColumnTypes(
+		        Renamed,
+		        {{"Supplier ID", Int64.Type}, {"Supplier", type text}, {"Supplier Country", type text}}
+		    )
+		in
+		    Typed
+	lineageTag: a3d913fa-7cb2-45cd-a61d-0fc034c9cf6a
+	queryGroup: '03 Staging'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression dq_CountryFuzzySuggestions =
+		// Query name : dq_CountryFuzzySuggestions  Group: 06 Data Quality   Load: OFF
+		// Fuzzy matching as a DISCOVERY tool: for every Northwind country, list the closest
+		// World Bank names with a similarity score. This is how you would spot that "Venezuela"
+		// is "Venezuela, RB" at the World Bank - then you add it to NameFixes in the Country query.
+		// (Fuzzy matches are kept OUT of the production join on purpose: a deterministic mapping
+		//  can't silently change when the World Bank renames a country.)
+		let
+		    NorthwindCountries = Table.Distinct(Table.SelectColumns(stg_Customers, {"Country"})),
+		    WorldBankNames = Table.SelectColumns(stg_WorldBankCountries, {"Country Name (World Bank)", "Country ISO3"}),
+		    Fuzzy = Table.FuzzyNestedJoin(
+		        NorthwindCountries, {"Country"},
+		        WorldBankNames, {"Country Name (World Bank)"},
+		        "Candidates",
+		        JoinKind.LeftOuter,
+		        [IgnoreCase = true, IgnoreSpace = true, Threshold = 0.5, NumberOfMatches = 3, SimilarityColumnName = "Similarity"]
+		    ),
+		    Expanded = Table.ExpandTableColumn(Fuzzy, "Candidates", {"Country Name (World Bank)", "Country ISO3", "Similarity"}),
+		    // Exact matches are not interesting - show only names that are not identical
+		    NotExact = Table.SelectRows(Expanded, each [Country] <> [#"Country Name (World Bank)"]),
+		    Sorted = Table.Sort(NotExact, {{"Country", Order.Ascending}, {"Similarity", Order.Descending}})
+		in
+		    Sorted
+	lineageTag: 500022ce-f5f6-4b35-b071-f85970ba9739
+	queryGroup: '06 Data Quality'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression dq_UnmatchedCountries =
+		// Query name : dq_UnmatchedCountries  Group: 06 Data Quality        Load: OFF
+		// MUST return 0 rows. Any row = a Northwind country that found no World Bank match
+		// (no ISO code -> no flag, no map position, no population/GDP).
+		let
+		    Source = Table.SelectRows(Country, each [Country ISO3] = null)
+		in
+		    Source
+	lineageTag: 43526595-28f2-4b69-add5-22f613c8d1f8
+	queryGroup: '06 Data Quality'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

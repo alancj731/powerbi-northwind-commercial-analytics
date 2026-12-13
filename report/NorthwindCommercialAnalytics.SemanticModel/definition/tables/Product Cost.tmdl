@@ -31,6 +31,7 @@ table 'Product Cost'
 	column 'Cost Ratio of List Price'
 		dataType: double
 		isHidden
+		formatString: 0.0000
 		lineageTag: fb71ffd6-0e32-45f0-8ac9-b93f38844fe8
 		summarizeBy: sum
 		sourceColumn: Cost Ratio of List Price
@@ -38,8 +39,6 @@ table 'Product Cost'
 		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	partition 'Product Cost' = m
 		mode: import

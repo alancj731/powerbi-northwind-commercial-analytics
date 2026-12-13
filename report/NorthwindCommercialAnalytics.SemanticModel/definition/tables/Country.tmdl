@@ -63,6 +63,7 @@ table Country
 
 	column Latitude
 		dataType: double
+		formatString: 0.000
 		lineageTag: d25a2185-38fe-428f-b3b9-879b8b7ceaa4
 		dataCategory: Latitude
 		summarizeBy: sum
@@ -70,18 +71,15 @@ table Country
 
 		annotation SummarizationSetBy = Automatic
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
-
 	column Longitude
 		dataType: double
+		formatString: 0.0000
 		lineageTag: 587ef29b-ee91-4be5-bfee-a15bab9e4cf7
 		dataCategory: Longitude
 		summarizeBy: sum
 		sourceColumn: Longitude
 
 		annotation SummarizationSetBy = Automatic
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column 'Flag URL'
 		dataType: string

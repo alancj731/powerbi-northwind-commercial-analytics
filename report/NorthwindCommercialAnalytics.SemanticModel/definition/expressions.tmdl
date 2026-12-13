@@ -24,14 +24,14 @@ expression pFiscalYearStartMonth = 7 meta [IsParameterQuery=true, Type="Number",
 
 	annotation PBI_NavigationStepName = Navigation
 
-	annotation PBI_ResultType = Number
+	annotation PBI_ResultType = Exception
 
 expression pWorldBankPageSize = 500 meta [IsParameterQuery=true, Type="Number", IsParameterQueryRequired=true]
 	lineageTag: e25c5613-c8ab-4a92-987d-6b1105daa15a
 
 	annotation PBI_NavigationStepName = Navigation
 
-	annotation PBI_ResultType = Number
+	annotation PBI_ResultType = Exception
 
 expression pReportingCurrencies = "EUR,GBP,CAD,SEK,CHF,BRL,MXN" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 	lineageTag: 4598d58a-21da-426c-8f18-6ce7a5ab2073
@@ -45,21 +45,14 @@ expression pWorldBankStartYear = 2015 meta [IsParameterQuery=true, Type="Number"
 
 	annotation PBI_NavigationStepName = Navigation
 
-	annotation PBI_ResultType = Number
+	annotation PBI_ResultType = Exception
 
 expression pWorldBankEndYear = 2025 meta [IsParameterQuery=true, Type="Number", IsParameterQueryRequired=true]
 	lineageTag: f50ef9f5-9e18-46e0-8235-64642df3cb1a
 
 	annotation PBI_NavigationStepName = Navigation
 
-	annotation PBI_ResultType = Number
-
-expression pSecurityDomain = "yourtenant.onmicrosoft.com" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
-	lineageTag: d7eb34e8-12da-42bd-abd4-88538905ffcd
-
-	annotation PBI_NavigationStepName = Navigation
-
-	annotation PBI_ResultType = Text
+	annotation PBI_ResultType = Exception
 
 expression fnGetFxRates =
 		// Query name : fnGetFxRates           Group: 01 Functions           Load: n/a (function)
@@ -761,4 +754,11 @@ expression dq_UnmatchedCountries =
 	annotation PBI_NavigationStepName = Navigation
 
 	annotation PBI_ResultType = Table
+
+expression pSecurityDomain = "yourtenant.onmicrosoft.com" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: d7eb34e8-12da-42bd-abd4-88538905ffcd
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Exception
 

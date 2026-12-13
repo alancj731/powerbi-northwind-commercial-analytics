@@ -1517,6 +1517,14 @@ table _Measures
 
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
+	measure 'Late Order Rate' = ```
+			
+			    DIVIDE ( COALESCE ( [Late Orders], 0 ), [Shipped Orders] )
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 08 Operations
+		lineageTag: d130d542-916a-4d7f-afdb-a606b42bf537
+
 	partition _Measures = m
 		mode: import
 		source =

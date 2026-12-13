@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "4e6a5f3e1a3648991fe2",
+  "position": {
+    "x": 100,
+    "y": 100,
+    "z": 14000,
+    "height": 300,
+    "width": 300,
+    "tabOrder": 9999001
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Late Order Rate"
+                }
+              },
+              "queryRef": "_Measures.Late Order Rate",
+              "nativeQueryRef": "Late Order Rate"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

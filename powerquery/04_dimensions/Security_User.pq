@@ -1,12 +1,13 @@
 // Query name : Security User          Group: 04 Dimensions          Load: ON  (hide the table in the model)
 // Maps sign-in names (UPN) to Northwind employees for DYNAMIC row-level security.
-// Replace the domain with your own tenant's test accounts. For "View as" testing in Desktop
-// the accounts do not even need to exist - any text works.
+// The tenant domain comes from the pSecurityDomain parameter. The repo keeps a placeholder;
+// set the real value in the service (semantic model -> Settings -> M Parameters) and refresh.
+// For "View as" testing in Desktop the accounts do not even need to exist - any text works.
 //
 // Production upgrade: keep this list in a SharePoint list or an Entra ID group-driven table
 // so HR/IT can maintain it without republishing the model.
 let
-    Domain = "yourtenant.onmicrosoft.com",
+    Domain = Text.Lower(Text.Trim(pSecurityDomain)),
     Source = #table(
         type table [#"User Principal Name" = text, #"Employee ID" = Int64.Type],
         {

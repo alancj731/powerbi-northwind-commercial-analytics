@@ -40,7 +40,7 @@ flowchart LR
 
 | # | Query | Group | Load | Depends on | Expected rows |
 |---|---|---|---|---|---|
-| 1 | pNorthwindUrl, pRepoRawBaseUrl, pYearOffset, pFiscalYearStartMonth, pWorldBankStartYear, pWorldBankEndYear, pWorldBankPageSize, pReportingCurrencies | 00 Parameters | – | – | – |
+| 1 | pNorthwindUrl, pRepoRawBaseUrl, pYearOffset, pFiscalYearStartMonth, pWorldBankStartYear, pWorldBankEndYear, pWorldBankPageSize, pReportingCurrencies, pSecurityDomain | 00 Parameters | – | – | – |
 | 2 | cfg_ModelDates | 00 Parameters | off | pYearOffset | record |
 | 3 | fnShiftDate | 01 Functions | – | – | – |
 | 4 | fnGetWorldBankIndicator | 01 Functions | – | WB parameters | – |

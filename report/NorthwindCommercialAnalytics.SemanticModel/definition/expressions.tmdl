@@ -1,4 +1,4 @@
-expression pNorthwindUrl = " https://services.odata.org/V4/Northwind/Northwind.svc/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+expression pNorthwindUrl = "https://services.odata.org/V4/Northwind/Northwind.svc/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
 	lineageTag: 4983e791-19fa-4c0b-97a1-022e154d30b8
 
 	annotation PBI_NavigationStepName = Navigation
@@ -53,6 +53,13 @@ expression pWorldBankEndYear = 2025 meta [IsParameterQuery=true, Type="Number", 
 	annotation PBI_NavigationStepName = Navigation
 
 	annotation PBI_ResultType = Number
+
+expression pSecurityDomain = "yourtenant.onmicrosoft.com" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: d7eb34e8-12da-42bd-abd4-88538905ffcd
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
 
 expression fnGetFxRates =
 		// Query name : fnGetFxRates           Group: 01 Functions           Load: n/a (function)

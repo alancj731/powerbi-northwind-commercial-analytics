@@ -163,6 +163,7 @@ Right-click the Queries pane → **New group** (7 times): `00 Parameters`, `01 F
 | pWorldBankEndYear | Decimal number | `2025` |
 | pWorldBankPageSize | Decimal number | `500` |
 | pReportingCurrencies | Text | `EUR,GBP,CAD,SEK,CHF,BRL,MXN` |
+| pSecurityDomain | Text | `yourtenant.onmicrosoft.com` (keep the placeholder in git; set your tenant in the service: Settings → M Parameters, step 9.3) |
 
 Then create **cfg_ModelDates** as a blank query (📄 `00_parameters/cfg_ModelDates.pq`).
 
@@ -660,6 +661,9 @@ Workspace → semantic model → **Settings**:
 function in this repo uses a static base URL plus `RelativePath`/`Query` to avoid it.
 
 ### 9.3 Role membership
+First point dynamic RLS at your tenant: semantic model → **Settings → Data access → M Parameters** → `pSecurityDomain` =
+`<tenant>.onmicrosoft.com` → **Apply** → **Refresh now**. (The repo keeps the placeholder, so your tenant name never lands in git.)
+
 Semantic model → **⋯ → Security**:
 - `Executive`: exec.viewer · `Sales Team`: steven.buchanan, nancy.davolio · `Market Analyst - Europe`: eu.analyst
 - In production, assign **Entra ID security groups** rather than individuals.

@@ -41,7 +41,7 @@ annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_ProTooling = ["DevMode","DaxQueryView_Desktop","CalcGroup","TMDLView_Desktop"]
 
-annotation PBI_QueryOrder = ["pNorthwindUrl","pRepoRawBaseUrl","pYearOffset","pFiscalYearStartMonth","pWorldBankPageSize","pReportingCurrencies","pWorldBankStartYear","pWorldBankEndYear","cfg_ModelDates","fnGetFxRates","fnGetRepoCsv","fnGetWorldBankIndicator","fnShiftDate","src_Northwind","stg_Categories","stg_FxRates","stg_ProductCosts","stg_SalesTargets","stg_WorldBankCountries","stg_Customers","stg_OrderDetails","stg_Products","stg_Shippers","stg_WorldBankIndicators","stg_Employees","stg_Orders","stg_SalesLines","stg_Suppliers","Country","Customer","Employee","Product","Shipper","Currency","Date","Last Refresh","Security User","Country Indicator","FX Rate","Product Cost","Sales","Targets","dq_CountryFuzzySuggestions","dq_UnmatchedCountries","_Measures"]
+annotation PBI_QueryOrder = ["pNorthwindUrl","pRepoRawBaseUrl","pYearOffset","pFiscalYearStartMonth","pWorldBankPageSize","pReportingCurrencies","pWorldBankStartYear","pWorldBankEndYear","pSecurityDomain","cfg_ModelDates","fnGetFxRates","fnGetRepoCsv","fnGetWorldBankIndicator","fnShiftDate","src_Northwind","stg_Categories","stg_FxRates","stg_ProductCosts","stg_SalesTargets","stg_WorldBankCountries","stg_Customers","stg_OrderDetails","stg_Products","stg_Shippers","stg_WorldBankIndicators","stg_Employees","stg_Orders","stg_SalesLines","stg_Suppliers","Country","Customer","Employee","Product","Shipper","Currency","Date","Last Refresh","Security User","Country Indicator","FX Rate","Product Cost","Sales","Targets","dq_CountryFuzzySuggestions","dq_UnmatchedCountries","_Measures"]
 
 annotation __TEdtr = 1
 

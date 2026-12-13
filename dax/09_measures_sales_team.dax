@@ -67,6 +67,16 @@ DEFINE
                     & "</text></svg>"
             )
 
+    // ---------------------------------------------------------------- Order delivery window
+    MEASURE '_Measures'[Required Lead Days] =
+        // Days the customer allowed between order and required date: 14, 28 or 42.
+        // A measure, not a column: with the calculation group (Discourage implicit measures) the
+        // key influencers visual on Operations ignored column factors and only reported measures.
+        AVERAGEX (
+            VALUES ( Sales[Order ID] ),
+            CALCULATE ( INT ( MAX ( Sales[Required Date] ) - MAX ( Sales[Order Date] ) ) )
+        )
+
 // Expected (USD, all years): Margaret Peacock 232,890.85 (rank 1) ... Steven Buchanan 68,792.28 (rank 9)
 EVALUATE
 SUMMARIZECOLUMNS (

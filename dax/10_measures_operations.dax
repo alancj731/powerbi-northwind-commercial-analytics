@@ -23,6 +23,12 @@ DEFINE
     MEASURE '_Measures'[Avg Days Late] =
         AVERAGEX ( VALUES ( Sales[Order ID] ), CALCULATE ( MAX ( Sales[Days Late] ) ) )
 
+    MEASURE '_Measures'[Late Order Rate] =
+        // Per order: 1 = late, 0 = on time, blank = not shipped yet (Shipped Orders is blank).
+        // COALESCE matters: without it an on-time order returns BLANK, the key influencers
+        // visual drops it, and only late orders are left to analyse.
+        DIVIDE ( COALESCE ( [Late Orders], 0 ), [Shipped Orders] )
+
     MEASURE '_Measures'[Freight per Order] =
         DIVIDE ( [Freight], [Orders] )
 
@@ -36,13 +42,31 @@ DEFINE
                 Sales[Days to Ship] >= _MinDays && Sales[Days to Ship] <= _MaxDays
             )
 
-// Expected: shipped 809, late 37, open 21, on-time 95.43%, avg days to ship 8.49
+// Expected: shipped 809, late 37, open 21, on-time 95.43%, late rate 4.57%, avg days to ship 8.49
 EVALUATE
 ROW (
     "Shipped", [Shipped Orders],
     "Late", [Late Orders],
     "Open", [Open Orders],
     "On-time %", [On-Time Ship %],
+    "Late rate", [Late Order Rate],
     "Avg days to ship", [Avg Days to Ship],
     "Avg days late", [Avg Days Late]
 )
+
+// Expected (by delivery window): 14 days 68 shipped, 17.6% late | 28 days 682, 3.7% | 42 days 59, 0.0%
+EVALUATE
+VAR _Orders =
+    ADDCOLUMNS (
+        FILTER ( VALUES ( Sales[Order ID] ), [Shipped Orders] = 1 ),
+        "@Lead", [Required Lead Days],
+        "@Late", [Late Order Rate]
+    )
+RETURN
+    GROUPBY (
+        _Orders,
+        [@Lead],
+        "Shipped", COUNTX ( CURRENTGROUP (), 1 ),
+        "Late rate", AVERAGEX ( CURRENTGROUP (), [@Late] )
+    )
+ORDER BY [@Lead]
